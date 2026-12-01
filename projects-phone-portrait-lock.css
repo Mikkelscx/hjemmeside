@@ -588,9 +588,9 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	justify-content: flex-start !important;
 	align-items: center !important;
 	gap: 0 !important;
-	/* p836: lidt mere luft mellem Kravling-linjer */
-	line-height: 1.02 !important;
-	/* Lidt tættere end original, men mildere end p370 (p371); p836: 2px mindre negativ = lidt mere over blok */
+	/* p837: match REPOP line-height (0.95) — p836 2px*pLabelMul ≈ 0.3px på telefon */
+	line-height: 0.95 !important;
+	/* Lidt tættere end original, men mildere end p370 (p371); p836/p837: lidt mere over blok */
 	margin-top: calc(-30px * var(--phone-portrait-scale, 0.37)) !important;
 	margin-bottom: 0 !important;
 	max-width: 82% !important;
@@ -611,8 +611,10 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	flex-direction: column !important;
 	align-items: center !important;
 	justify-content: flex-start !important;
-	gap: 0 !important;
-	line-height: 1.02 !important;
+	/* p837: flex gap (rigtige px) — styles.css nulstiller div+div margin */
+	gap: 3px !important;
+	row-gap: 3px !important;
+	line-height: 0.95 !important;
 	margin: 0 !important;
 	padding: 0 !important;
 	background: none !important;
@@ -634,39 +636,58 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	background: none !important;
 }
 
+/* p837: beat styles.css (-6/-5px + div+div{margin-top:0}) — fixed px, ikke *pLabelMul */
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > .kravling-line1,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > .kravling-line1,
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line1,
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line1 {
 	font-size: clamp(11px, 3.2vw, 14px) !important;
-	line-height: 1.02 !important;
-	/* p836: spacing over KRAVLINGPRISEN */
-	margin: calc(2px * var(--pLabelMul, 1)) 0 0 0 !important;
+	line-height: 0.95 !important;
+	margin: 3px 0 0 0 !important;
+	margin-top: 3px !important;
 	padding: 0 !important;
 	order: 1 !important;
 	white-space: nowrap !important;
 	font-weight: 600 !important;
+	transform: none !important;
 }
 
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > .kravling-line2,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > .kravling-line2,
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line2,
-html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line2 {
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line2,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > div + div.kravling-line2,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > div + div.kravling-line2 {
 	font-size: clamp(11px, 3.2vw, 14px) !important;
-	line-height: 1.02 !important;
-	/* p836: modest gap above NOMINERET */
-	margin: calc(2px * var(--pLabelMul, 1)) 0 0 0 !important;
+	line-height: 0.95 !important;
+	margin: 3px 0 0 0 !important;
+	margin-top: 3px !important;
 	padding: 0 !important;
 	order: 2 !important;
 	white-space: nowrap !important;
 	font-weight: 600 !important;
+	transform: none !important;
 }
 
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > .kravling-line3,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > .kravling-line3,
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line3,
-html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line3 {
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kravling-line3,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > div + div.kravling-line3,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > div + div.kravling-line3 {
 	font-size: clamp(14px, 4vw, 18px) !important;
-	line-height: 1.02 !important;
-	/* p836: modest gap above year */
-	margin: calc(2px * var(--pLabelMul, 1)) 0 0 0 !important;
+	line-height: 0.95 !important;
+	margin: 3px 0 0 0 !important;
+	margin-top: 3px !important;
 	padding: 0 !important;
 	order: 3 !important;
 	font-weight: 600 !important;
+	transform: none !important;
+}
+
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > div + div,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .kobajer-kravling-2024-badge--inline .kobajer-kravling-2024-text > div + div {
+	margin-top: 3px !important;
 }
 
 /* KØ-BAJER — fjern pinke debug-markører + streger under Kravling-tekst */
