@@ -736,8 +736,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	z-index: 2 !important;
 	width: 100% !important;
 	max-width: 100% !important;
-	/* p824: midt mellem p822/p823 (1.78↔2.08 → 1.92); JS må ikke nulstille transform */
-	transform: translateY(calc(9px * var(--phone-portrait-scale, 0.37))) scale(1.92) !important;
+	/* p825: stadig lidt ned (1.92→1.85); JS må ikke nulstille transform */
+	transform: translateY(calc(9px * var(--phone-portrait-scale, 0.37))) scale(1.85) !important;
 	transform-origin: center center !important;
 }
 
