@@ -12122,10 +12122,10 @@ document.addEventListener('DOMContentLoaded', function() {
 			} else if (key === 'byens') {
 				/*
 				 * Vandret oval omkring titel — lidt bredere (p413).
-				 * p829: oval lidt større så titel 1.82 får plads.
+				 * p830: oval lidt større så titel 1.89 får plads.
 				 */
 				const iw = MSK_PHONE_PT_REF_W;
-				const maxRingW = Math.round(iw * 0.92);
+				const maxRingW = Math.round(iw * 0.94);
 				if (node && node.getBoundingClientRect) {
 					try {
 						let minL = Infinity;
@@ -13150,7 +13150,7 @@ document.addEventListener('DOMContentLoaded', function() {
 						}
 						if (phonePortraitGrid && p.row === 5) {
 							if (p.key === 'brainfarts') x += Math.round(10 * scale);
-							if (p.key === 'byens') x -= Math.round(10 * scale);
+							/* p830: Byens +10 design-px til højre (fjernet tidligere −10) */
 						}
 						/* Nederste række (Brainfarts, Byens): lidt ned — cirkler + indhold; streger følger i createConnectingLines */
 						if (p.key === 'brainfarts' || p.key === 'byens') {
@@ -20042,7 +20042,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update tirsdag 1 dec - klokken 17:35';
+			const stampText = 'update tirsdag 1 dec - klokken 17:39';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
