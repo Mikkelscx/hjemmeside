@@ -568,12 +568,12 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="kobajer"] .project-node__title-img--kobajer,
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="kobajer"] .project-node__title-img--kobajer {
 	/* Overskrift ift. Kravling (p748) — nominering uændret */
-	/* p811: kun tekst/indhold lidt venstre — ring uændret (+14 node-nudge) */
+	/* p838: fra p811 (−34/−6) → mere centralt i ovalen (+20 X, +10 Y) */
 	width: 100% !important;
 	max-width: 100% !important;
 	transform: translate(
-		calc(-34px * var(--phone-portrait-scale, 0.37)),
-		calc(-6px * var(--phone-portrait-scale, 0.37))
+		calc(-14px * var(--phone-portrait-scale, 0.37)),
+		calc(4px * var(--phone-portrait-scale, 0.37))
 	) scale(1.48) !important;
 	transform-origin: center center !important;
 }
@@ -596,10 +596,10 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	max-width: 82% !important;
 	padding: 0 4px 0 !important;
 	background: none !important;
-	/* p811: følg titel — kun Kravling-tekst venstre, ikke ringen */
+	/* p838: følg titel — samme +20 X / +12 Y mod midten (p837 spacing uændret) */
 	transform: translate(
-		calc(-34px * var(--phone-portrait-scale, 0.37)),
-		calc(-22px * var(--phone-portrait-scale, 0.37))
+		calc(-14px * var(--phone-portrait-scale, 0.37)),
+		calc(-10px * var(--phone-portrait-scale, 0.37))
 	) scale(1) !important;
 	transform-origin: center top !important;
 	opacity: 1 !important;
