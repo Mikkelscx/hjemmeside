@@ -109,30 +109,30 @@ function mskProjectsPhoneLandscapeUsableBox() {
 
 /**
  * Phone LS scale X/Y.
- * fitX følger bredden (længden) — den må ikke krympes bare fordi højden er stram.
- * fitY følger ref-ratio, men må kun sænkes hvis indholdet ellers klippes lodret.
- * På 932×430 (14 Pro Max-ref) er resultatet uændret.
+ * Godkendt composition er 14 Pro Max-ref (932×430) @ ~0.88 — men hand-drawn
+ * ringe/ovaler overshooter canvas, så fit caps strammes til viewport-contain
+ * (ellers klippes REPOP/TWISTER/Brainfarts ved overflow:hidden, også efter PT→LS).
  */
 function mskComputeProjectsPhoneLandscapeFitXY(w, h) {
 	const iw = Math.max(1, w || MSK_PHONE_LS_REF_W);
 	const ih = Math.max(1, h || MSK_PHONE_LS_REF_H);
 	const byW = iw / MSK_PHONE_LS_REF_W;
+	const byH = ih / MSK_PHONE_LS_REF_H;
 	const nip = 0.985;
-	/* fitY/fitX ved 932×430 under den godkendte formel */
 	const refFitRatio = 0.95;
+	/* Safe contain vs. målte ring-overshoots @ 932×430 (fit 0.867/0.78 klippede). */
+	const safeX = 0.8;
+	const safeY = 0.68;
 	let fitX = MSK_PROJECTS_LANDSCAPE_FIT * byW;
 	fitX = Math.max(0.72, Math.min(0.98, fitX));
 	fitX *= nip;
 	fitX = Math.max(0.7, Math.min(0.98, fitX));
-	/* Cap kun hvis bredden ellers overflow’er — ikke pga. højde */
-	const maxFitX = iw / MSK_PHONE_LS_REF_W;
+	const maxFitX = Math.min(iw / MSK_PHONE_LS_REF_W, safeX * byW);
 	if (Number.isFinite(maxFitX) && maxFitX > 0.05 && fitX > maxFitX) {
 		fitX = maxFitX;
 	}
 	let fitY = fitX * refFitRatio;
-	/* Kun fitY: mere lodret luft til Safari — fitX (længden) forbliver.
-	 * 0.78: også når ih≈430 (ellers klippes top/bund stadig på rigtig telefon). */
-	const maxFitY = (ih * 0.78) / MSK_PHONE_LS_REF_H;
+	const maxFitY = Math.min((ih * 0.78) / MSK_PHONE_LS_REF_H, safeY * byH);
 	if (Number.isFinite(maxFitY) && maxFitY > 0.05 && fitY > maxFitY) {
 		fitY = maxFitY;
 	}
@@ -1144,6 +1144,32 @@ function mskClearProjectsPortraitPhoneCanvasStyles() {
 			document.documentElement.style.removeProperty('--phone-pt-design-h');
 			document.documentElement.style.removeProperty('--projectsPortraitFit');
 		} catch (_) {}
+		/* PT papir-fit (center+scale) må ikke hænge i LS — ellers forkert cover efter rotation. */
+		try {
+			const paper = document.getElementById('msk-paper-lines-layer');
+			if (paper) {
+				[
+					'position',
+					'inset',
+					'left',
+					'top',
+					'right',
+					'bottom',
+					'width',
+					'height',
+					'min-width',
+					'min-height',
+					'z-index',
+					'transform',
+					'-webkit-transform',
+					'transform-origin',
+				].forEach((prop) => {
+					try {
+						paper.style.removeProperty(prop);
+					} catch (_) {}
+				});
+			}
+		} catch (_) {}
 		const container = document.querySelector('.brainstorm-container');
 		if (!container) return;
 		[
@@ -1831,6 +1857,21 @@ function mskProjectsPhoneOrientIsBroken() {
 			minL = Math.min(minL, r.left);
 			maxR = Math.max(maxR, r.right);
 		});
+		/* Ringe/ovaler (ikke kun tekst-noder) — det er dem der typisk klippes i phone LS. */
+		try {
+			document
+				.querySelectorAll(
+					'.brainstorm-container .connecting-lines image.hand-drawn-frame, .brainstorm-container .msk-portrait-ring-overlay'
+				)
+				.forEach((el) => {
+					const r = el.getBoundingClientRect();
+					if (r.width < 2 && r.height < 2) return;
+					minT = Math.min(minT, r.top);
+					maxB = Math.max(maxB, r.bottom);
+					minL = Math.min(minL, r.left);
+					maxR = Math.max(maxR, r.right);
+				});
+		} catch (_) {}
 		if (phoneLs && missingLeft > 0) return true;
 		const svg = document.querySelector('.connecting-lines');
 		const dyn = svg
@@ -1874,6 +1915,8 @@ function mskProjectsPhoneOrientIsBroken() {
 		if (phoneLs) {
 			const c = document.querySelector('.brainstorm-container');
 			if (c && c.classList.contains('projects-mindmap--portrait')) return true;
+			/* PT→LS / for stor fit: noder/ringe klippet af viewport. */
+			if (visible >= 6 && (minT < -4 || maxB > ih + 4 || minL < -10 || maxR > iw + 10)) return true;
 		}
 		return false;
 	} catch (_) {
@@ -2206,6 +2249,18 @@ function mskProjectsPhoneOrientReadyToReveal() {
 			minL = Math.min(minL, r.left);
 			maxR = Math.max(maxR, r.right);
 		});
+		try {
+			c.querySelectorAll(
+				'.connecting-lines image.hand-drawn-frame, .msk-portrait-ring-overlay'
+			).forEach((el) => {
+				const r = el.getBoundingClientRect();
+				if (r.width < 1 && r.height < 1) return;
+				minT = Math.min(minT, r.top);
+				maxB = Math.max(maxB, r.bottom);
+				minL = Math.min(minL, r.left);
+				maxR = Math.max(maxR, r.right);
+			});
+		} catch (_) {}
 		if (measured < 6 && positioned < 6) return false;
 		const spanH = Number.isFinite(maxB - minT) ? maxB - minT : 0;
 		const spanW = Number.isFinite(maxR - minL) ? maxR - minL : 0;
@@ -2278,6 +2333,8 @@ function mskProjectsPhoneOrientReadyToReveal() {
 			if (maxR < iw * 0.62) return false;
 			if (minL > iw * 0.38) return false;
 			if (spanH > ih * 0.88 && spanW < iw * 0.75) return false;
+			/* Hellere pending end clipped REPOP/TWISTER (overflow:hidden). */
+			if (minT < -4 || maxB > ih + 4 || minL < -8 || maxR > iw + 8) return false;
 			return true;
 		}
 		return false;
@@ -20043,7 +20100,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update tirsdag 1 dec - klokken 22:25';
+			const stampText = 'update tirsdag 1 dec - klokken 23:53';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
