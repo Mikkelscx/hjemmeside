@@ -68,7 +68,16 @@
           min <= 520 &&
           (landscape || iw > ih + 16)
         ) {
-          document.documentElement.classList.add('msk-projects-phone-landscape');
+          /* Skjul indtil godkendt LS (ls-ready) — undgå REPOP+NATURLI-flash. */
+          document.documentElement.classList.add(
+            'msk-projects-phone-landscape',
+            'msk-projects-phone-orient-pending',
+            'msk-mindmap-booting'
+          );
+          document.documentElement.classList.remove(
+            'msk-projects-mindmap-painted',
+            'msk-projects-phone-ls-ready'
+          );
         } else if (inTabletBand && (portrait || ih > iw + 16)) {
           document.documentElement.classList.add(
             'msk-projects-ipad-portrait',
@@ -131,7 +140,7 @@
     <link rel="preload" as="image" href="assets/D&amp;AD%20VINDER.webp">
     <script>
     (function () {
-        var v = '20260924p848';
+        var v = '20260924p849';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -199,6 +208,19 @@
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
+    }
+    /* Phone LS uden ls-ready: skjult (FOUC + PT→LS) */
+    @media (orientation: landscape) and (max-height: 520px) {
+      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container,
+      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
+      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .navbar,
+      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .msk-build-stamp,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .navbar {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
     }
     </style>
     <link rel="preload" as="image" href="assets/brain-cartoon.png">
@@ -729,7 +751,7 @@
     <script>
     (function () {
         /* Preview skal loade script så mindmap/design matcher under navbar-bladre. */
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p848') + '.js"><\/script>');
+        document.write('<script src="script-' + (window.mskAssetV || '20260924p849') + '.js"><\/script>');
     })();
     </script>
     <script>
