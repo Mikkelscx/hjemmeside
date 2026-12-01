@@ -597,9 +597,10 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	padding: 0 4px 0 !important;
 	background: none !important;
 	/* p838: følg titel — samme +20 X / +12 Y mod midten (p837 spacing uændret) */
+	/* p841: Kravling-blok lidt op (−7px), KØ-BAJER-titel uændret */
 	transform: translate(
 		calc(-14px * var(--phone-portrait-scale, 0.37)),
-		calc(-10px * var(--phone-portrait-scale, 0.37))
+		calc((-10px * var(--phone-portrait-scale, 0.37)) - 7px)
 	) scale(1) !important;
 	transform-origin: center top !important;
 	opacity: 1 !important;
