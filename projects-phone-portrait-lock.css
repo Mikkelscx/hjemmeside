@@ -736,8 +736,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	z-index: 2 !important;
 	width: 100% !important;
 	max-width: 100% !important;
-	/* p822: ~20% større titel (1.48→1.78) — matcher øvrige labels */
-	transform: translateY(calc(9px * var(--phone-portrait-scale, 0.37))) scale(1.78) !important;
+	/* p823: match REPOP/TWISTER presence (1.78→2.08); JS må ikke nulstille transform */
+	transform: translateY(calc(9px * var(--phone-portrait-scale, 0.37))) scale(2.08) !important;
 	transform-origin: center center !important;
 }
 

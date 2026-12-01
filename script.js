@@ -3164,7 +3164,12 @@ function mskEnsureBrainfartsPhoneLandscapeInlineSign() {
 		}
 		const titleImg = bf.querySelector('.project-node__title-img--brainfarts');
 		if (titleImg) {
-			titleImg.style.setProperty('transform', 'translateY(0)', 'important');
+			if (phonePortrait) {
+				/* p823: lad CSS-lock styre scale (translateY(0) slettede scale i p822) */
+				titleImg.style.removeProperty('transform');
+			} else {
+				titleImg.style.setProperty('transform', 'translateY(0)', 'important');
+			}
 		}
 		try {
 			bf.style.setProperty('z-index', '20', 'important');
@@ -13542,7 +13547,14 @@ document.addEventListener('DOMContentLoaded', function() {
 						if (phoneBf) {
 							title.style.setProperty('transform', 'translateY(6px)', 'important');
 							const titleImg = node.querySelector('.project-node__title-img--brainfarts');
-							if (titleImg) titleImg.style.setProperty('transform', 'translateY(0)', 'important');
+							if (titleImg) {
+								const ptOnly =
+									!!mskIsProjectsPhonePortraitViewport() ||
+									document.documentElement.classList.contains('msk-projects-phone-portrait');
+								/* p823: phone PT — behold CSS scale; LS beholder translateY(0) */
+								if (ptOnly) titleImg.style.removeProperty('transform');
+								else titleImg.style.setProperty('transform', 'translateY(0)', 'important');
+							}
 						} else {
 							title.style.transform = 'translateX(3px)';
 						}
@@ -20029,7 +20041,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update tirsdag 1 dec - klokken 16:52';
+			const stampText = 'update tirsdag 1 dec - klokken 17:18';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
