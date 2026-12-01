@@ -10,7 +10,23 @@
     <meta http-equiv="Expires" content="0">
     <meta name="theme-color" content="#ffffff">
     <title>Projects - Mikkel's Portfolio</title>
-    <script>(function(){var v=window.mskAssetV||Date.now();document.write('<script src="projects-phone-portrait-profiles.js?v=' + v + '"><\/script>');})();</script>
+    <script>
+    (function () {
+      /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
+      var vEarly = '20260924p854';
+      window.mskAssetV = vEarly;
+      try {
+        var iw0 = window.innerWidth || 1;
+        var ih0 = window.innerHeight || 1;
+        var max0 = Math.max(iw0, ih0);
+        var min0 = Math.min(iw0, ih0);
+        /* Kun telefon behøver profiles før boot-klasser */
+        if (max0 <= 1024 && min0 <= 640) {
+          document.write('<script src="projects-phone-portrait-profiles.js?v=' + vEarly + '"><\/script>');
+        }
+      } catch (eProf) {}
+    })();
+    </script>
     <script>
     (function () {
       try {
@@ -133,20 +149,11 @@
       } catch (e) {}
     })();
     </script>
-    <link rel="preload" as="image" href="assets/repop-by-depop-text.png">
-    <link rel="preload" as="image" href="assets/Naturlig%20tekst.webp">
-    <link rel="preload" as="image" href="assets/Naturlig%20tekst-phone.webp" media="(max-width: 640px) and (orientation: portrait)">
-    <link rel="preload" as="image" href="assets/Durex%20X%20Guess%20who%20tekst.webp">
-    <link rel="preload" as="image" href="assets/Unge%20mod%20UV%20tekst.webp">
-    <link rel="preload" as="image" href="assets/twister%20tekst.webp">
-    <link rel="preload" as="image" href="assets/K%C3%98-Bajer%20tekst.webp">
-    <link rel="preload" as="image" href="assets/brainfarts%20tekst.webp">
-    <link rel="preload" as="image" href="assets/Byens%20landhandel%20teks.webp">
-    <link rel="preload" as="image" href="assets/D&amp;AD%20LOGO.webp">
-    <link rel="preload" as="image" href="assets/D&amp;AD%20VINDER.webp">
+    <!-- Kun LCP (hjerne) preloads — titler/cirkler hentes via DOM/CSS uden at konkurrere om båndbredde -->
+    <link rel="preload" as="image" href="assets/brain-cartoon.png" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p853';
+        var v = '20260924p854';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -187,8 +194,29 @@
     })();
     </script>
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
-    <script>(function(){var v=window.mskAssetV||Date.now();document.write('<link rel="stylesheet" href="projects-ipad-portrait-lock.css?v=' + v + '">');})();</script>
-    <script>(function(){var v=window.mskAssetV||Date.now();document.write('<link rel="stylesheet" href="projects-phone-portrait-lock.css?v=' + v + '">');})();</script>
+    <script>
+    (function () {
+      var v = window.mskAssetV || '20260924p854';
+      try {
+        var iw = window.innerWidth || 1;
+        var ih = window.innerHeight || 1;
+        var max = Math.max(iw, ih);
+        var min = Math.min(iw, ih);
+        var inTabletBand = max >= 1024 && max <= 1366 && min >= 600;
+        var inPhoneBand = max <= 1024 && min <= 640;
+        /* Desktop springer lock-CSS over (~55KB) — telefon arver tablet-lock */
+        if (inTabletBand || inPhoneBand) {
+          document.write('<link rel="stylesheet" href="projects-ipad-portrait-lock.css?v=' + v + '">');
+        }
+        if (inPhoneBand) {
+          document.write('<link rel="stylesheet" href="projects-phone-portrait-lock.css?v=' + v + '">');
+        }
+      } catch (eLockCss) {
+        document.write('<link rel="stylesheet" href="projects-ipad-portrait-lock.css?v=' + v + '">');
+        document.write('<link rel="stylesheet" href="projects-phone-portrait-lock.css?v=' + v + '">');
+      }
+    })();
+    </script>
     <style id="msk-mindmap-gate">
     /* Skjul mindmap indtil JS har malet — undgå hop på computer og tablet landskab */
     @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
@@ -272,15 +300,6 @@
       }
     }
     </style>
-    <link rel="preload" as="image" href="assets/brain-cartoon.png">
-    <link rel="preload" as="image" href="assets/circle%20around%20repop%20by%20depop.webp">
-    <link rel="preload" as="image" href="assets/cirkel%20om%20brainfarts.webp">
-    <link rel="preload" as="image" href="assets/cirkel%20k%C3%B8bajer.webp">
-    <link rel="preload" as="image" href="assets/cirkel%20omkring%20naturli'.webp">
-    <link rel="preload" as="image" href="assets/cirkel%20omkring%20twister.webp">
-    <link rel="preload" as="image" href="assets/circle%20omkring%20durex%20x%20guess%20who.webp">
-    <link rel="preload" as="image" href="assets/unge%20mod%20uv%20cirkel.webp">
-    <link rel="preload" as="image" href="assets/circle%20omkring%20byens%20landhandel.webp">
     <style id="msk-projects-mindmap-guaranteed-css">
     /* Projekter iPad landskab: layout — synlighed først når .msk-projects-mindmap-painted */
     @media (min-width: 1024px) and (max-width: 1366px) and (orientation: landscape),
@@ -595,42 +614,42 @@
         <div class="projects-mobile__list" role="list">
             <a class="projects-mobile__item" role="listitem" href="repop.html" aria-label="Repop by Depop">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img projects-mobile__name-img--repop" src="assets/repop-by-depop-text.png" alt="" decoding="async">
+                    <img class="projects-mobile__name-img projects-mobile__name-img--repop" src="assets/repop-by-depop-text.png" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
             <a class="projects-mobile__item" role="listitem" href="Naturli'.html" aria-label="NATURLI'">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img projects-mobile__name-img--naturli" src="assets/Naturlig%20tekst.webp" alt="" decoding="async">
+                    <img class="projects-mobile__name-img projects-mobile__name-img--naturli" src="assets/Naturlig%20tekst.webp" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
             <a class="projects-mobile__item" role="listitem" href="durex.html" aria-label="Durex X Guess Who">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img projects-mobile__name-img--durex" src="assets/Durex%20X%20Guess%20who%20tekst.webp" alt="" decoding="async">
+                    <img class="projects-mobile__name-img projects-mobile__name-img--durex" src="assets/Durex%20X%20Guess%20who%20tekst.webp" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
             <a class="projects-mobile__item" role="listitem" href="unge-mod-uv.html" aria-label="Unge mod UV">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img projects-mobile__name-img--unge-mod-uv" src="assets/Unge%20mod%20UV%20tekst.webp" alt="" decoding="async">
+                    <img class="projects-mobile__name-img projects-mobile__name-img--unge-mod-uv" src="assets/Unge%20mod%20UV%20tekst.webp" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
             <a class="projects-mobile__item" role="listitem" href="twister.html" aria-label="Twister">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img projects-mobile__name-img--twister" src="assets/twister%20tekst.webp" alt="" decoding="async">
+                    <img class="projects-mobile__name-img projects-mobile__name-img--twister" src="assets/twister%20tekst.webp" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
             <a class="projects-mobile__item" role="listitem" href="kobajer.html" aria-label="Kø-Bajer">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img projects-mobile__name-img--kobajer" src="assets/K%C3%98-Bajer%20tekst.webp" alt="" decoding="async">
+                    <img class="projects-mobile__name-img projects-mobile__name-img--kobajer" src="assets/K%C3%98-Bajer%20tekst.webp" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
             <a class="projects-mobile__item" role="listitem" href="brainfarts.html" aria-label="Brainfarts">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img projects-mobile__name-img--brainfarts" src="assets/brainfarts%20tekst.webp" alt="" decoding="async">
+                    <img class="projects-mobile__name-img projects-mobile__name-img--brainfarts" src="assets/brainfarts%20tekst.webp" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
             <a class="projects-mobile__item" role="listitem" href="byens-landhandel.html" aria-label="Byens Landhandel">
                 <div class="projects-mobile__name projects-mobile__name--image" aria-hidden="true">
-                    <img class="projects-mobile__name-img" src="assets/Byens%20landhandel%20teks.webp" alt="" decoding="async">
+                    <img class="projects-mobile__name-img" src="assets/Byens%20landhandel%20teks.webp" alt="" decoding="async" loading="lazy">
                 </div>
             </a>
         </div>
@@ -717,7 +736,7 @@
         <!-- 8 nodes evenly spaced at 45° intervals, larger radius to fill page -->
         <a href="repop.html" class="project-node" data-visual-key="repop" data-hover-key="repop" style="top: 10%; left: 50%; transform: translateX(-50%);" aria-label="Repop by Depop">
             <span class="project-node__title project-node__title--image" aria-hidden="true">
-                <img class="project-node__title-img project-node__title-img--repop" src="assets/repop-by-depop-text.png" alt="" decoding="sync" fetchpriority="high" loading="eager">
+                <img class="project-node__title-img project-node__title-img--repop" src="assets/repop-by-depop-text.png" alt="" decoding="async" loading="eager">
             </span>
         </a>
         
@@ -726,57 +745,57 @@
                 <picture>
                     <!-- Telefon portræt: lidt mere kerning mellem N og A -->
                     <source media="(max-width: 640px) and (orientation: portrait)" srcset="assets/Naturlig%20tekst-phone.webp">
-                    <img class="project-node__title-img project-node__title-img--naturli" src="assets/Naturlig%20tekst.webp" alt="" decoding="sync" fetchpriority="high" loading="eager" width="1536" height="1024">
+                    <img class="project-node__title-img project-node__title-img--naturli" src="assets/Naturlig%20tekst.webp" alt="" decoding="async" loading="eager" width="1536" height="1024">
                 </picture>
             </span>
         </a>
         
         <a href="durex.html" class="project-node" style="top: 50%; right: 10%; transform: translateY(-50%);" aria-label="Durex X Guess Who">
             <span class="project-node__title project-node__title--image" aria-hidden="true">
-                <img class="project-node__title-img project-node__title-img--durex" src="assets/Durex%20X%20Guess%20who%20tekst.webp" alt="" decoding="sync" fetchpriority="high" loading="eager">
+                <img class="project-node__title-img project-node__title-img--durex" src="assets/Durex%20X%20Guess%20who%20tekst.webp" alt="" decoding="async" loading="eager">
             </span>
         </a>
         
         <a href="unge-mod-uv.html" class="project-node" style="bottom: 20%; right: 15%;" aria-label="Unge mod UV">
             <span class="project-node__title project-node__title--image" aria-hidden="true">
-                <img class="project-node__title-img project-node__title-img--unge-mod-uv" src="assets/Unge%20mod%20UV%20tekst.webp" alt="" decoding="sync" fetchpriority="high" loading="eager">
+                <img class="project-node__title-img project-node__title-img--unge-mod-uv" src="assets/Unge%20mod%20UV%20tekst.webp" alt="" decoding="async" loading="eager">
             </span>
         </a>
         
         <a href="twister.html" class="project-node" style="bottom: 4%; left: 50%; transform: translateX(-50%);" aria-label="Twister">
             <span class="project-node__title project-node__title--image" aria-hidden="true">
-                <img class="project-node__title-img project-node__title-img--twister" src="assets/twister%20tekst.webp" alt="" decoding="sync" fetchpriority="high" loading="eager">
+                <img class="project-node__title-img project-node__title-img--twister" src="assets/twister%20tekst.webp" alt="" decoding="async" loading="eager">
             </span>
         </a>
         
         <a href="kobajer.html" class="project-node" style="bottom: 20%; left: 15%;" aria-label="Kø-Bajer">
             <span class="project-node__title project-node__title--image" aria-hidden="true">
-                <img class="project-node__title-img project-node__title-img--kobajer" src="assets/K%C3%98-Bajer%20tekst.webp" alt="" decoding="sync" fetchpriority="high" loading="eager">
+                <img class="project-node__title-img project-node__title-img--kobajer" src="assets/K%C3%98-Bajer%20tekst.webp" alt="" decoding="async" loading="eager">
             </span>
         </a>
         
         <a href="brainfarts.html" class="project-node" style="top: 50%; left: 10%; transform: translateY(-50%);" aria-label="Brainfarts">
             <span class="project-node__title project-node__title--image" aria-hidden="true">
-                <img class="project-node__title-img project-node__title-img--brainfarts" src="assets/brainfarts%20tekst.webp" alt="" decoding="sync" fetchpriority="high" loading="eager">
+                <img class="project-node__title-img project-node__title-img--brainfarts" src="assets/brainfarts%20tekst.webp" alt="" decoding="async" loading="eager">
             </span>
         </a>
 
         <!-- Under construction note for Brainfarts -->
         <div class="brainfarts-build" aria-hidden="true">
-            <img class="brainfarts-build__arrow" src="assets/pil fra brainfarts til under ombygning.webp" alt="">
-            <img class="brainfarts-build__sign" src="assets/Under ombygning.webp" alt="">
+            <img class="brainfarts-build__arrow" src="assets/pil fra brainfarts til under ombygning.webp" alt="" decoding="async" loading="lazy">
+            <img class="brainfarts-build__sign" src="assets/Under ombygning.webp" alt="" decoding="async" loading="lazy">
         </div>
         
         <a href="byens-landhandel.html" class="project-node" data-visual-key="byens-landhandel" data-hover-key="byens-landhandel" style="top: 20%; left: 15%;" aria-label="Byens Landhandel">
             <span class="project-node__title project-node__title--image" aria-hidden="true">
-                <img class="project-node__title-img project-node__title-img--byens" src="assets/Byens%20landhandel%20teks.webp" alt="" decoding="sync" fetchpriority="high" loading="eager">
+                <img class="project-node__title-img project-node__title-img--byens" src="assets/Byens%20landhandel%20teks.webp" alt="" decoding="async" loading="eager">
             </span>
         </a>
 
         <div class="dandd-badge" aria-hidden="true">
-            <img class="dandd-logo" src="assets/D&amp;AD LOGO.webp" alt="D&amp;AD" decoding="sync" fetchpriority="high" loading="eager">
+            <img class="dandd-logo" src="assets/D&amp;AD LOGO.webp" alt="D&amp;AD" decoding="async" loading="lazy" fetchpriority="low">
             <div class="dandd-sparks"></div>
-            <img class="dandd-winner" src="assets/D&amp;AD VINDER.webp" alt="D&amp;AD VINDER" decoding="sync" fetchpriority="high" loading="eager">
+            <img class="dandd-winner" src="assets/D&amp;AD VINDER.webp" alt="D&amp;AD VINDER" decoding="async" loading="lazy" fetchpriority="low">
         </div>
     </div>
     <script>
@@ -796,11 +815,28 @@
     })();
     </script>
 
-    <script>(function(){var v=window.mskAssetV||Date.now();document.write('<script src="projects-ipad-portrait-lock.js?v=' + v + '"><\/script>');})();</script>
+    <script>
+    (function () {
+      var v = window.mskAssetV || '20260924p854';
+      try {
+        var iw = window.innerWidth || 1;
+        var ih = window.innerHeight || 1;
+        var max = Math.max(iw, ih);
+        var min = Math.min(iw, ih);
+        var inTabletBand = max >= 1024 && max <= 1366 && min >= 600;
+        var inPhoneBand = max <= 1024 && min <= 640;
+        if (inTabletBand || inPhoneBand) {
+          document.write('<script src="projects-ipad-portrait-lock.js?v=' + v + '"><\/script>');
+        }
+      } catch (eLockJs) {
+        document.write('<script src="projects-ipad-portrait-lock.js?v=' + v + '"><\/script>');
+      }
+    })();
+    </script>
     <script>
     (function () {
         /* Preview skal loade script så mindmap/design matcher under navbar-bladre. */
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p853') + '.js"><\/script>');
+        document.write('<script src="script-' + (window.mskAssetV || '20260924p854') + '.js"><\/script>');
     })();
     </script>
     <script>

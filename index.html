@@ -10,7 +10,7 @@
     <title>MSC - Mikkel's Portfolio</title>
     <script>
     (function () {
-        var v = '20260924p853';
+        var v = '20260924p854';
         try {
             var q = new URLSearchParams(location.search || '');
             if (!q.has('preview') && q.get('v') !== v) {
@@ -173,9 +173,9 @@
             <!-- Single full Projects preview (easier to make seamless) -->
             <iframe
                 class="home-notebook__projekter-full"
-                src="projects.html?book=1"
+                data-msk-src="projects.html?book=1"
                 title="Projekter preview"
-                loading="eager"
+                loading="lazy"
                 referrerpolicy="no-referrer"
                 tabindex="-1"
             ></iframe>
@@ -183,8 +183,31 @@
     </main>
 
     <script>
+    (function mskWarmHomeProjectsFrame() {
+      function warm() {
+        try {
+          var fr = document.querySelector('.home-notebook__projekter-full');
+          if (!fr || fr.getAttribute('src')) return;
+          var s = fr.getAttribute('data-msk-src');
+          if (s) fr.setAttribute('src', s);
+        } catch (e) {}
+      }
+      try {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(warm, { timeout: 2200 });
+        } else {
+          window.addEventListener('load', function () { window.setTimeout(warm, 700); }, { once: true });
+        }
+      } catch (e2) {
+        window.addEventListener('load', warm, { once: true });
+      }
+      document.addEventListener('pointerdown', warm, { once: true, capture: true });
+      document.addEventListener('keydown', warm, { once: true, capture: true });
+    })();
+    </script>
+    <script>
     (function () {
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p853') + '.js"><\/script>');
+        document.write('<script src="script-' + (window.mskAssetV || '20260924p854') + '.js"><\/script>');
     })();
     </script>
 </body>

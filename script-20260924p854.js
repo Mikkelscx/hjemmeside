@@ -11479,6 +11479,12 @@ document.addEventListener('DOMContentLoaded', function() {
 			body.classList.add('projects-transition-active');
 
 			const rightFrame = notebook.querySelector('.home-notebook__projekter-full');
+			try {
+				if (rightFrame && !rightFrame.getAttribute('src')) {
+					const warmSrc = rightFrame.getAttribute('data-msk-src') || 'projects.html?book=1';
+					rightFrame.setAttribute('src', warmSrc);
+				}
+			} catch (_) {}
 			const cover = notebook.querySelector('.home-notebook__cover');
 			if (cover && cover.parentElement && !cover.parentElement.classList.contains('home-notebook__flip-scene')) {
 				const scene = document.createElement('div');
@@ -20537,7 +20543,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 00:45';
+			const stampText = 'update onsdag 2 dec - klokken 00:53';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
