@@ -12122,7 +12122,7 @@ document.addEventListener('DOMContentLoaded', function() {
 			} else if (key === 'byens') {
 				/*
 				 * Vandret oval omkring titel — lidt bredere (p413).
-				 * p833: oval lidt større så titel 2.02 får plads.
+				 * p834: oval lidt større så titel 2.10 får plads.
 				 */
 				const iw = MSK_PHONE_PT_REF_W;
 				const maxRingW = Math.round(iw * 0.96);
@@ -20042,7 +20042,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update tirsdag 1 dec - klokken 17:54';
+			const stampText = 'update tirsdag 1 dec - klokken 17:57';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

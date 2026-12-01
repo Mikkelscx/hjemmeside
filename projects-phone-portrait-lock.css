@@ -746,8 +746,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="byens-landhandel"] .project-node__title-img--byens {
 	width: 100% !important;
 	max-width: 100% !important;
-	/* p833: lidt større endnu (1.94→2.02); +10px højre fra p830 */
-	transform: translateY(calc(6px * var(--phone-portrait-scale, 0.37))) scale(2.02) !important;
+	/* p834: større endnu (→2.10); +10px højre fra p830 */
+	transform: translateY(calc(6px * var(--phone-portrait-scale, 0.37))) scale(2.10) !important;
 	transform-origin: center center !important;
 }
 
