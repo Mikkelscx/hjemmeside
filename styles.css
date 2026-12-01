@@ -21566,8 +21566,8 @@ html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.project
     }
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .nav-toggle,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .nav-toggle *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
         opacity: 1 !important;
         visibility: visible !important;
@@ -21578,9 +21578,23 @@ html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.project
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .nav-toggle,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .nav-toggle *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
+        pointer-events: auto !important;
+    }
+    /* ALDRIG force-open dropdown — .navbar * i ældre gate viste .nav-menu permanent. */
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page:not(.nav-open) .nav-menu,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page:not(.nav-open) .nav-menu *,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page:not(.nav-open) .nav-scrim {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.nav-open .nav-menu,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.nav-open .nav-menu * {
+        opacity: 1 !important;
+        visibility: visible !important;
         pointer-events: auto !important;
     }
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .frame-fill,
@@ -21613,7 +21627,7 @@ html.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstor
     }
 }
 
-/* Telefon MENU: efter reveal — altid tappable (nuclear hide må ikke efterlade pe:none). */
+/* Telefon MENU-knap: tappable efter reveal — men IKKE dropdown-panelet. */
 html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
 html.msk-projects-phone-landscape:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
 html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
@@ -21624,4 +21638,23 @@ html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.pr
     visibility: visible !important;
     opacity: 1 !important;
     z-index: 25001 !important;
+}
+/* Lukket som default på telefon (alle orienteringer) — kun body.nav-open må vise panelet. */
+html.msk-projects-phone-portrait body.projects-page:not(.nav-open) .nav-menu,
+html.msk-projects-phone-landscape body.projects-page:not(.nav-open) .nav-menu,
+html.msk-projects-phone-aspect-ls body.projects-page:not(.nav-open) .nav-menu,
+html.msk-projects-phone-portrait body.projects-page:not(.nav-open) .nav-scrim,
+html.msk-projects-phone-landscape body.projects-page:not(.nav-open) .nav-scrim,
+html.msk-projects-phone-aspect-ls body.projects-page:not(.nav-open) .nav-scrim {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+html.msk-projects-phone-portrait body.projects-page.nav-open .nav-menu,
+html.msk-projects-phone-landscape body.projects-page.nav-open .nav-menu,
+html.msk-projects-phone-aspect-ls body.projects-page.nav-open .nav-menu {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
 }

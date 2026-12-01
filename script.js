@@ -2159,6 +2159,9 @@ function mskProjectsPhoneOrientHidePending() {
 		root.classList.add('msk-projects-phone-orient-pending');
 		root.classList.remove('msk-projects-mindmap-painted', 'msk-projects-phone-ls-ready');
 		root.classList.add('msk-mindmap-booting');
+		try {
+			document.body.classList.remove('nav-open');
+		} catch (_) {}
 		const c = document.querySelector('.brainstorm-container');
 		if (c) {
 			mskProjectsPhoneStripInlineReveal(c);
@@ -2596,7 +2599,7 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 		try {
 			document
 				.querySelectorAll(
-					'body.projects-page .navbar, body.projects-page .navbar *, body.projects-page .nav-toggle, body.projects-page .msk-build-stamp'
+					'body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .nav-toggle *, body.projects-page .msk-build-stamp'
 				)
 				.forEach(clearInlineHide);
 		} catch (_) {}
@@ -2626,6 +2629,23 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 				el.style.setProperty('visibility', 'visible', 'important');
 				el.style.setProperty('opacity', '1', 'important');
 			});
+		} catch (_) {}
+		/* Dropdown skal være lukket efter rotate/reveal — aldrig permanent synlig. */
+		try {
+			document.body.classList.remove('nav-open');
+			const btn = document.querySelector('.nav-toggle');
+			if (btn) {
+				btn.setAttribute('aria-expanded', 'false');
+				btn.setAttribute('aria-label', 'Åbn menu');
+			}
+			document.querySelectorAll('.nav-menu, .nav-scrim').forEach((el) => {
+				el.style.removeProperty('opacity');
+				el.style.removeProperty('visibility');
+				el.style.removeProperty('pointer-events');
+			});
+		} catch (_) {}
+		try {
+			if (typeof closeMobileBurgerMenu === 'function') closeMobileBurgerMenu(true);
 		} catch (_) {}
 		root.classList.remove('msk-projects-phone-orient-pending', 'msk-mindmap-booting');
 		root.classList.add('msk-projects-mindmap-painted');
@@ -20517,7 +20537,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 00:40';
+			const stampText = 'update onsdag 2 dec - klokken 00:45';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
