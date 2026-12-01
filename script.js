@@ -2582,22 +2582,21 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 				el.style.removeProperty('opacity');
 				el.style.removeProperty('visibility');
 				el.style.removeProperty('pointer-events');
+				el.style.removeProperty('content-visibility');
 			} catch (_) {}
 		};
 		const c = document.querySelector('.brainstorm-container');
 		if (c) {
 			clearInlineHide(c);
-			/* HidePending sætter inline !important på children — CSS kan ikke slå det. */
+			/* Nuclear hide sætter opacity på ALLE descendants — titler/spans skal også clears. */
 			try {
-				c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines, .connecting-lines *').forEach(
-					clearInlineHide
-				);
+				c.querySelectorAll('*').forEach(clearInlineHide);
 			} catch (_) {}
 		}
 		try {
 			document
 				.querySelectorAll(
-					'body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .msk-build-stamp'
+					'body.projects-page .navbar, body.projects-page .navbar *, body.projects-page .nav-toggle, body.projects-page .msk-build-stamp'
 				)
 				.forEach(clearInlineHide);
 		} catch (_) {}
@@ -20491,7 +20490,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 00:28';
+			const stampText = 'update onsdag 2 dec - klokken 00:30';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

@@ -20857,7 +20857,9 @@ html.msk-projects-phone-landscape.msk-projects-phone-ls-ref-canvas body.projects
 }
 html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
 html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
-html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node {
+html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
+html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node *,
+html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node * {
     visibility: visible !important;
     opacity: 1 !important;
 }
@@ -21554,13 +21556,12 @@ html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.project
         visibility: hidden !important;
         pointer-events: none !important;
     }
+    /* Skal matche hide på `*` — ellers titler/spans inde i noder forbliver opacity:0. */
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines,
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines *,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar *,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .nav-toggle,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
         opacity: 1 !important;
         visibility: visible !important;
