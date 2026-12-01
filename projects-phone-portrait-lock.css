@@ -439,8 +439,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="unge-mod-uv"] .project-node__title-img--unge-mod-uv {
 	width: 100% !important;
 	max-width: 100% !important;
-	/* p817: 90%/0.9 → 100%/1.06 så synlig størrelse matcher Durex/TWISTER */
-	transform: translateY(calc(6px * var(--phone-portrait-scale, 0.37))) scale(1.06) !important;
+	/* p817 size; p821: tekst lidt ned i ovalen (6→14 × scale) */
+	transform: translateY(calc(14px * var(--phone-portrait-scale, 0.37))) scale(1.06) !important;
 	transform-origin: center center !important;
 	filter: none !important;
 	-webkit-filter: none !important;
