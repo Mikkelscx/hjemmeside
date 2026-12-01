@@ -21527,34 +21527,41 @@ html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brai
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines,
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines *,
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .navbar,
-html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .msk-build-stamp {
+html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .msk-build-stamp,
+/* Aspect-class (JS dims) — Safari kan have iw>ih før orientation:landscape matcher */
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container,
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .navbar,
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .msk-build-stamp {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
 }
 /*
- * Hard gate phone short-landscape: uden msk-projects-phone-ls-ready = skjult.
- * Dækker gap før pending (resize/VV) og efter class-flip væk fra phone-portrait.
- * Papir OK. Kun RevealIfReady sætter ls-ready.
+ * NUCLEAR gate: kort bred viewport = telefon-LS.
+ * Safari: orientation-media lag'er bag dims — brug OGSÅ min-aspect-ratio.
+ * Uden ls-ready: KUN papir. Ingen MENU/REPOP-bånd.
+ * (Ikke content-visibility:hidden — det nulstiller getBoundingClientRect → ReadyToReveal never.)
  */
-@media (orientation: landscape) and (max-height: 520px) {
-    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
-    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .navbar,
-    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .msk-build-stamp,
-    html.msk-projects-phone-portrait-no-scroll body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-portrait-no-scroll body.projects-page.sketchbook-theme .navbar,
-    html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
-    html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .navbar,
-    html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .msk-build-stamp {
+@media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
+       (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
+    body.projects-page.sketchbook-theme .brainstorm-container,
+    body.projects-page.sketchbook-theme .brainstorm-container *,
+    body.projects-page.sketchbook-theme .navbar,
+    body.projects-page.sketchbook-theme .nav-toggle,
+    body.projects-page.sketchbook-theme .msk-build-stamp {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
     }
-    html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
-    html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines *,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
         opacity: 1 !important;
         visibility: visible !important;
         pointer-events: auto !important;

@@ -47,8 +47,13 @@
           document.documentElement.classList.add(
             'msk-projects-phone-portrait',
             'msk-projects-phone-portrait-no-scroll',
+            'msk-projects-phone-aspect-pt',
             'msk-projects-mindmap-painted',
             'phone-portrait-zoom-stable'
+          );
+          document.documentElement.classList.remove(
+            'msk-projects-phone-aspect-ls',
+            'msk-projects-phone-ls-ready'
           );
           try {
             if (typeof mskBootPhonePortraitProfileVars === 'function') {
@@ -71,6 +76,7 @@
           /* Skjul indtil godkendt LS (ls-ready) — undgå REPOP+NATURLI-flash. */
           document.documentElement.classList.add(
             'msk-projects-phone-landscape',
+            'msk-projects-phone-aspect-ls',
             'msk-projects-phone-orient-pending',
             'msk-mindmap-booting'
           );
@@ -140,7 +146,7 @@
     <link rel="preload" as="image" href="assets/D&amp;AD%20VINDER.webp">
     <script>
     (function () {
-        var v = '20260924p849';
+        var v = '20260924p850';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -209,17 +215,32 @@
       visibility: hidden !important;
       pointer-events: none !important;
     }
-    /* Phone LS uden ls-ready: skjult (FOUC + PT→LS) */
-    @media (orientation: landscape) and (max-height: 520px) {
-      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container,
-      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
-      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .navbar,
-      html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .msk-build-stamp,
-      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
-      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .navbar {
+    /*
+     * NUCLEAR FOUC gate (Safari): dims kan være landscape før orientation-media.
+     * Kort+bred = skjul mindmap+MENU indtil html.msk-projects-phone-ls-ready.
+     */
+    @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
+           (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
+      body.projects-page.sketchbook-theme .brainstorm-container,
+      body.projects-page.sketchbook-theme .brainstorm-container *,
+      body.projects-page.sketchbook-theme .navbar,
+      body.projects-page.sketchbook-theme .nav-toggle,
+      body.projects-page.sketchbook-theme .msk-build-stamp {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
+      }
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines,
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines *,
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
+      html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
       }
     }
     </style>
@@ -751,7 +772,7 @@
     <script>
     (function () {
         /* Preview skal loade script så mindmap/design matcher under navbar-bladre. */
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p849') + '.js"><\/script>');
+        document.write('<script src="script-' + (window.mskAssetV || '20260924p850') + '.js"><\/script>');
     })();
     </script>
     <script>

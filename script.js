@@ -2105,6 +2105,40 @@ try {
  * aldrig sideværts portræt / squashed LS-bånd / midlertidig ellipse.
  * Papirlinjer forbliver synlige.
  */
+function mskProjectsPhoneStripInlineReveal(el) {
+	try {
+		if (!el || !el.style) return;
+		el.style.setProperty('opacity', '0', 'important');
+		el.style.setProperty('visibility', 'hidden', 'important');
+		el.style.setProperty('pointer-events', 'none', 'important');
+	} catch (_) {}
+}
+
+/** Synk aspect-klasse fra dims (Safari: iw>ih før orientation-media). */
+function mskProjectsPhoneSyncAspectClass() {
+	try {
+		if (!document.body || !document.body.classList.contains('projects-page')) return;
+		const root = document.documentElement;
+		const iw = Math.round(window.innerWidth || 0);
+		const ih = Math.round(window.innerHeight || 0);
+		const shortSide = Math.min(iw, ih);
+		if (shortSide > 640) {
+			root.classList.remove('msk-projects-phone-aspect-ls', 'msk-projects-phone-aspect-pt');
+			return;
+		}
+		if (iw > ih + 8) {
+			root.classList.add('msk-projects-phone-aspect-ls');
+			root.classList.remove('msk-projects-phone-aspect-pt');
+			if (!root.classList.contains('msk-projects-phone-ls-ready')) {
+				mskProjectsPhoneOrientHidePending();
+			}
+		} else if (ih > iw + 8) {
+			root.classList.add('msk-projects-phone-aspect-pt');
+			root.classList.remove('msk-projects-phone-aspect-ls', 'msk-projects-phone-ls-ready');
+		}
+	} catch (_) {}
+}
+
 function mskProjectsPhoneOrientHidePending() {
 	try {
 		if (!document.body || !document.body.classList.contains('projects-page')) return;
@@ -2112,29 +2146,32 @@ function mskProjectsPhoneOrientHidePending() {
 		const phone =
 			root.classList.contains('msk-projects-phone-portrait') ||
 			root.classList.contains('msk-projects-phone-landscape') ||
+			root.classList.contains('msk-projects-phone-aspect-ls') ||
 			!!(typeof mskIsProjectsPhonePortraitViewport === 'function' && mskIsProjectsPhonePortraitViewport()) ||
 			!!(typeof mskIsProjectsPhoneLandscapeViewport === 'function' && mskIsProjectsPhoneLandscapeViewport());
 		if (!phone) {
 			const box = mskProjectsPhoneOrientEffectiveBox();
 			const shortSide = Math.min(box.w, box.h);
-			if (shortSide > 640) return;
+			const iw = box.w || window.innerWidth || 0;
+			const ih = box.h || window.innerHeight || 0;
+			if (shortSide > 640 && !(iw > ih + 8 && Math.min(iw, ih) <= 520)) return;
 		}
 		root.classList.add('msk-projects-phone-orient-pending');
 		root.classList.remove('msk-projects-mindmap-painted', 'msk-projects-phone-ls-ready');
 		root.classList.add('msk-mindmap-booting');
 		const c = document.querySelector('.brainstorm-container');
 		if (c) {
-			c.style.setProperty('opacity', '0', 'important');
-			c.style.setProperty('visibility', 'hidden', 'important');
-			c.style.setProperty('pointer-events', 'none', 'important');
+			mskProjectsPhoneStripInlineReveal(c);
+			try {
+				c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines').forEach((el) => {
+					mskProjectsPhoneStripInlineReveal(el);
+				});
+			} catch (_) {}
 		}
 		try {
-			const nav = document.querySelector('body.projects-page .navbar');
-			if (nav) {
-				nav.style.setProperty('opacity', '0', 'important');
-				nav.style.setProperty('visibility', 'hidden', 'important');
-				nav.style.setProperty('pointer-events', 'none', 'important');
-			}
+			document
+				.querySelectorAll('body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .msk-build-stamp')
+				.forEach((el) => mskProjectsPhoneStripInlineReveal(el));
 		} catch (_) {}
 	} catch (_) {}
 }
@@ -2386,30 +2423,112 @@ function mskProjectsPhoneOrientReadyToReveal() {
 			const brain = document.querySelector('.brainstorm-container .brain');
 			if (!brain) return false;
 			const br = brain.getBoundingClientRect();
-			if (br.width < 8 || br.height < 8) return false;
-			const bcx = br.left + br.width / 2;
-			const bcy = br.top + br.height / 2;
+			/* Under pending kan size være 0 (content-visibility / mid-layout) — left/top fallback. */
+			let bcx = br.left + br.width / 2;
+			let bcy = br.top + br.height / 2;
+			if (!(br.width >= 8 && br.height >= 8)) {
+				const bl = parseFloat(brain.style.left || '');
+				const bt = parseFloat(brain.style.top || '');
+				const ow = brain.offsetWidth || 0;
+				const oh = brain.offsetHeight || 0;
+				if (Number.isFinite(bl) && Number.isFinite(bt)) {
+					bcx = bl + (ow > 8 ? ow / 2 : 0);
+					bcy = bt + (oh > 8 ? oh / 2 : 0);
+					/* style.left/top er ofte centrum (translate -50%). */
+					if (!(ow > 8 && oh > 8)) {
+						bcx = bl;
+						bcy = bt;
+					}
+				} else if (ow > 8 && oh > 8) {
+					bcx = (brain.offsetLeft || 0) + ow / 2;
+					bcy = (brain.offsetTop || 0) + oh / 2;
+				} else {
+					return false;
+				}
+			}
 			/* Hjernen midt i LS — flow-rest efter clear sidder typisk til venstre. */
-			if (Math.abs(bcx - iw / 2) > iw * 0.22) return false;
-			if (Math.abs(bcy - ih / 2) > ih * 0.3) return false;
-			/* Mindst 6 noder INDE i viewport — afviser REPOP+NATURLI-bånd (kun 2 synlige). */
+			if (Math.abs(bcx - iw / 2) > iw * 0.28) return false;
+			if (Math.abs(bcy - ih / 2) > ih * 0.35) return false;
+			/* Mindst 6 noder INDE i viewport — afviser REPOP+NATURLI-bånd hårdt. */
 			let inView = 0;
+			let hasTw = false;
+			let hasKob = false;
+			let hasBf = false;
+			const namedInView = [];
 			nodes.forEach((n) => {
 				const r = n.getBoundingClientRect();
-				if (r.width < 4 || r.height < 4) return;
-				const cx = r.left + r.width / 2;
-				const cy = r.top + r.height / 2;
-				if (cx >= -8 && cx <= iw + 8 && cy >= -8 && cy <= ih + 8) inView += 1;
+				let cx;
+				let cy;
+				if (r.width >= 4 && r.height >= 4) {
+					cx = r.left + r.width / 2;
+					cy = r.top + r.height / 2;
+				} else {
+					const l = parseFloat(n.style.left || '');
+					const t = parseFloat(n.style.top || '');
+					if (!(Number.isFinite(l) && Number.isFinite(t))) return;
+					cx = l;
+					cy = t;
+				}
+				if (cx >= -24 && cx <= iw + 24 && cy >= -24 && cy <= ih + 24) {
+					inView += 1;
+					const href = (n.getAttribute('href') || '').toLowerCase();
+					namedInView.push(href);
+					if (href.indexOf('twister') !== -1) hasTw = true;
+					if (href.indexOf('kobajer') !== -1) hasKob = true;
+					if (href.indexOf('brainfarts') !== -1) hasBf = true;
+				}
 			});
 			if (inView < 6) return false;
+			if (!hasTw || !hasKob || !hasBf) return false;
+			/* Kun REPOP+NATURLI synlige = broken band. */
+			if (
+				namedInView.length <= 3 &&
+				namedInView.every((h) => h.indexOf('repop') !== -1 || h.indexOf('naturli') !== -1)
+			) {
+				return false;
+			}
 			/* Sideværts portræt / kun venstre kolonne (REPOP+NATURLI). */
-			if (spanW < iw * 0.62) return false;
-			if (spanH < ih * 0.42) return false;
-			if (maxR < iw * 0.62) return false;
-			if (minL > iw * 0.38) return false;
-			if (spanH > ih * 0.88 && spanW < iw * 0.75) return false;
-			/* Hellere pending end clipped REPOP/TWISTER (overflow:hidden). */
-			if (minT < -4 || maxB > ih + 4 || minL < -8 || maxR > iw + 8) return false;
+			/* Når rects er 0 under hide: genberegn span fra style.left/top. */
+			let spanWUse = spanW;
+			let spanHUse = spanH;
+			let minLUse = minL;
+			let maxRUse = maxR;
+			let minTUse = minT;
+			let maxBUse = maxB;
+			if (!(spanW > 40 && spanH > 40) || measured < 6) {
+				let sMinL = Infinity;
+				let sMaxR = -Infinity;
+				let sMinT = Infinity;
+				let sMaxB = -Infinity;
+				let sCount = 0;
+				nodes.forEach((n) => {
+					const l = parseFloat(n.style.left || '');
+					const t = parseFloat(n.style.top || '');
+					if (!(Number.isFinite(l) && Number.isFinite(t))) return;
+					sCount += 1;
+					sMinL = Math.min(sMinL, l);
+					sMaxR = Math.max(sMaxR, l);
+					sMinT = Math.min(sMinT, t);
+					sMaxB = Math.max(sMaxB, t);
+				});
+				if (sCount >= 6) {
+					spanWUse = sMaxR - sMinL;
+					spanHUse = sMaxB - sMinT;
+					minLUse = sMinL;
+					maxRUse = sMaxR;
+					minTUse = sMinT;
+					maxBUse = sMaxB;
+				}
+			}
+			if (spanWUse < iw * 0.55) return false;
+			if (spanHUse < ih * 0.42) return false;
+			if (maxRUse < iw * 0.55) return false;
+			if (minLUse > iw * 0.4) return false;
+			if (spanHUse > ih * 0.92 && spanWUse < iw * 0.7) return false;
+			/* Hellere pending end kraftigt clipped — tillad lille edge-slack (fit/safe-area). */
+			if (minTUse < -ih * 0.1 || maxBUse > ih + ih * 0.1 || minLUse < -iw * 0.08 || maxRUse > iw + iw * 0.08) {
+				return false;
+			}
 			return true;
 		}
 		return false;
@@ -2453,23 +2572,34 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 			const wantLs =
 				mskDeviceOrientationIsPortrait() === false ||
 				root.classList.contains('msk-projects-phone-landscape');
-			if (wantLs && mskPhoneOrientFlipAtMs > 0 && Date.now() - mskPhoneOrientFlipAtMs < 48) {
+			if (wantLs && mskPhoneOrientFlipAtMs > 0 && Date.now() - mskPhoneOrientFlipAtMs < 140) {
 				return false;
 			}
 		} catch (_) {}
+		const clearInlineHide = (el) => {
+			try {
+				if (!el || !el.style) return;
+				el.style.removeProperty('opacity');
+				el.style.removeProperty('visibility');
+				el.style.removeProperty('pointer-events');
+			} catch (_) {}
+		};
 		const c = document.querySelector('.brainstorm-container');
 		if (c) {
-			c.style.removeProperty('opacity');
-			c.style.removeProperty('visibility');
-			c.style.removeProperty('pointer-events');
+			clearInlineHide(c);
+			/* HidePending sætter inline !important på children — CSS kan ikke slå det. */
+			try {
+				c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines, .connecting-lines *').forEach(
+					clearInlineHide
+				);
+			} catch (_) {}
 		}
 		try {
-			const nav = document.querySelector('body.projects-page .navbar');
-			if (nav) {
-				nav.style.removeProperty('opacity');
-				nav.style.removeProperty('visibility');
-				nav.style.removeProperty('pointer-events');
-			}
+			document
+				.querySelectorAll(
+					'body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .msk-build-stamp'
+				)
+				.forEach(clearInlineHide);
 		} catch (_) {}
 		root.classList.remove('msk-projects-phone-orient-pending', 'msk-mindmap-booting');
 		root.classList.add('msk-projects-mindmap-painted');
@@ -3309,6 +3439,10 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 	function onAspectMaybeFlip() {
 		try {
 			if (!document.body || !document.body.classList.contains('projects-page')) return;
+			/* Først: dims → aspect-class (Safari orientation-media lag). */
+			try {
+				mskProjectsPhoneSyncAspectClass();
+			} catch (_) {}
 			const next = aspectKey();
 			if (!next || next === 'sq') return;
 			if (lastAspect && lastAspect !== next) {
@@ -3320,6 +3454,20 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 				} catch (_) {}
 				try {
 					mskProjectsPhoneOrientHidePending();
+				} catch (_) {}
+				/* Dobbelt rAF: bekræft hide før settle-paint. */
+				try {
+					window.requestAnimationFrame(() => {
+						try {
+							mskProjectsPhoneOrientHidePending();
+							mskProjectsPhoneSyncAspectClass();
+						} catch (_) {}
+						window.requestAnimationFrame(() => {
+							try {
+								mskProjectsPhoneOrientHidePending();
+							} catch (_) {}
+						});
+					});
 				} catch (_) {}
 				try {
 					mskProjectsScheduleOrientationRelayout();
@@ -3340,11 +3488,24 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 			document.documentElement.classList.remove('msk-projects-phone-ls-ready');
 		} catch (_) {}
 		try {
+			mskProjectsPhoneSyncAspectClass();
+		} catch (_) {}
+		try {
 			mskProjectsPhoneOrientHidePending();
+		} catch (_) {}
+		try {
+			window.requestAnimationFrame(() => {
+				try {
+					mskProjectsPhoneOrientHidePending();
+				} catch (_) {}
+			});
 		} catch (_) {}
 		mskProjectsScheduleOrientationRelayout();
 	}
 	lastAspect = aspectKey();
+	try {
+		mskProjectsPhoneSyncAspectClass();
+	} catch (_) {}
 	tick();
 	window.addEventListener('resize', tick);
 	window.addEventListener('orientationchange', onOrientation);
@@ -20330,7 +20491,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 00:16';
+			const stampText = 'update onsdag 2 dec - klokken 00:28';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
