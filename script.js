@@ -361,8 +361,16 @@ function mskSyncProjectsPhoneLandscapeFit() {
 			container.style.setProperty('bottom', 'auto', 'important');
 			container.style.setProperty('margin', '0', 'important');
 			container.style.setProperty('z-index', '5', 'important');
-			container.style.setProperty('visibility', 'visible', 'important');
-			container.style.setProperty('opacity', '1', 'important');
+			/* Under orient-pending: må IKKE sætte opacity/visibility visible (inline !important
+			 * slår CSS-hide og flash’er sideværts portræt / REPOP+NATURLI-bånd). */
+			if (!root.classList.contains('msk-projects-phone-orient-pending')) {
+				container.style.setProperty('visibility', 'visible', 'important');
+				container.style.setProperty('opacity', '1', 'important');
+			} else {
+				container.style.setProperty('visibility', 'hidden', 'important');
+				container.style.setProperty('opacity', '0', 'important');
+				container.style.setProperty('pointer-events', 'none', 'important');
+			}
 			container.style.setProperty('--projectsLandscapeFit', sFitX);
 			container.style.setProperty('--projectsLandscapeFitY', sFitY);
 			container.style.setProperty(
@@ -1054,8 +1062,14 @@ function mskApplyProjectsPortraitPhoneCanvasStyles() {
 		container.classList.add('projects-mindmap--phone-canvas');
 		container.setAttribute('data-msk-portrait-canvas', '1');
 		container.style.setProperty('display', 'block', 'important');
-		container.style.setProperty('visibility', 'visible', 'important');
-		container.style.setProperty('opacity', '1', 'important');
+		if (!root.classList.contains('msk-projects-phone-orient-pending')) {
+			container.style.setProperty('visibility', 'visible', 'important');
+			container.style.setProperty('opacity', '1', 'important');
+		} else {
+			container.style.setProperty('visibility', 'hidden', 'important');
+			container.style.setProperty('opacity', '0', 'important');
+			container.style.setProperty('pointer-events', 'none', 'important');
+		}
 		container.style.setProperty('overflow-x', 'clip', 'important');
 		container.style.setProperty('overflow-y', 'visible', 'important');
 		container.style.setProperty('z-index', '3', 'important');
@@ -1449,6 +1463,9 @@ function mskIsProjectsTabletLandscapeViewport() {
 function mskApplyProjectsIpadLandscapeDocumentMode() {
 	try {
 		if (!document.body || !document.body.classList.contains('projects-page')) return false;
+		const root = document.documentElement;
+		const wasPhonePt = root.classList.contains('msk-projects-phone-portrait');
+		const wasPhoneLs = root.classList.contains('msk-projects-phone-landscape');
 		const tabletPortrait = mskIsProjectsTabletPortraitViewport();
 		const phonePortrait = mskIsProjectsPhonePortraitViewport();
 		const phoneLandscape = mskIsProjectsPhoneLandscapeViewport();
@@ -1462,24 +1479,45 @@ function mskApplyProjectsIpadLandscapeDocumentMode() {
 		}
 		const portraitGrid = tabletPortrait || phonePortrait;
 		const on = tabletLandscape;
+		/* Resize kan flippe mode før orientationchange — skjul STRAKS (aldrig REPOP+NATURLI-flash). */
+		const phoneOrientFlip =
+			(phoneLandscape && wasPhonePt) ||
+			(phonePortrait && wasPhoneLs) ||
+			(phoneLandscape && !wasPhoneLs && wasPhonePt) ||
+			(phonePortrait && !wasPhonePt && wasPhoneLs);
+		if (phoneOrientFlip) {
+			try {
+				mskProjectsPhoneOrientHidePending();
+			} catch (_) {}
+		}
 
-		document.documentElement.classList.toggle('msk-projects-ipad-landscape', tabletLandscape);
-		document.documentElement.classList.toggle('msk-projects-ipad-landscape-no-scroll', tabletLandscape);
-		document.documentElement.classList.toggle('msk-projects-ipad-portrait', tabletPortrait);
-		document.documentElement.classList.toggle(
-			'msk-projects-ipad-portrait-no-scroll',
-			tabletPortrait
-		);
-		document.documentElement.classList.toggle('msk-projects-phone-portrait', phonePortrait);
-		document.documentElement.classList.toggle('msk-projects-phone-landscape', phoneLandscape);
-		document.documentElement.classList.toggle(
-			'msk-projects-phone-portrait-no-scroll',
-			phonePortrait
-		);
+		root.classList.toggle('msk-projects-ipad-landscape', tabletLandscape);
+		root.classList.toggle('msk-projects-ipad-landscape-no-scroll', tabletLandscape);
+		root.classList.toggle('msk-projects-ipad-portrait', tabletPortrait);
+		root.classList.toggle('msk-projects-ipad-portrait-no-scroll', tabletPortrait);
+		root.classList.toggle('msk-projects-phone-portrait', phonePortrait);
+		root.classList.toggle('msk-projects-phone-landscape', phoneLandscape);
+		root.classList.toggle('msk-projects-phone-portrait-no-scroll', phonePortrait);
+		if (phoneOrientFlip) {
+			try {
+				mskProjectsPhoneOrientHidePending();
+			} catch (_) {}
+			try {
+				/* Kick settle hvis orientationchange ikke er kommet endnu. */
+				if (typeof mskProjectsScheduleOrientationRelayout === 'function') {
+					mskProjectsScheduleOrientationRelayout();
+				}
+			} catch (_) {}
+		}
 		if (phoneLandscape) {
 			try {
 				mskSyncProjectsPhoneLandscapeFit();
 			} catch (_) {}
+			if (phoneOrientFlip || root.classList.contains('msk-projects-phone-orient-pending')) {
+				try {
+					mskProjectsPhoneOrientHidePending();
+				} catch (_) {}
+			}
 		} else {
 			try {
 				mskClearProjectsPhoneLandscapeRefCanvas();
@@ -2318,6 +2356,14 @@ function mskProjectsPhoneOrientReadyToReveal() {
 				} catch (_) {}
 				if (!root.classList.contains('msk-projects-phone-ls-ref-canvas')) return false;
 			}
+			/* Fit skal være sat (p846 contain) — ellers gammelt/CSS-default look. */
+			try {
+				const fx = parseFloat(root.style.getPropertyValue('--projectsLandscapeFit') || '');
+				const fy = parseFloat(root.style.getPropertyValue('--projectsLandscapeFitY') || '');
+				if (!(fx > 0.5 && fx <= 0.95 && fy > 0.5 && fy <= 0.95)) return false;
+			} catch (_) {
+				return false;
+			}
 			const brain = document.querySelector('.brainstorm-container .brain');
 			if (!brain) return false;
 			const br = brain.getBoundingClientRect();
@@ -2327,6 +2373,16 @@ function mskProjectsPhoneOrientReadyToReveal() {
 			/* Hjernen midt i LS — flow-rest efter clear sidder typisk til venstre. */
 			if (Math.abs(bcx - iw / 2) > iw * 0.22) return false;
 			if (Math.abs(bcy - ih / 2) > ih * 0.3) return false;
+			/* Mindst 6 noder INDE i viewport — afviser REPOP+NATURLI-bånd (kun 2 synlige). */
+			let inView = 0;
+			nodes.forEach((n) => {
+				const r = n.getBoundingClientRect();
+				if (r.width < 4 || r.height < 4) return;
+				const cx = r.left + r.width / 2;
+				const cy = r.top + r.height / 2;
+				if (cx >= -8 && cx <= iw + 8 && cy >= -8 && cy <= ih + 8) inView += 1;
+			});
+			if (inView < 6) return false;
 			/* Sideværts portræt / kun venstre kolonne (REPOP+NATURLI). */
 			if (spanW < iw * 0.62) return false;
 			if (spanH < ih * 0.42) return false;
@@ -2406,6 +2462,27 @@ let mskProjectsOrientSettleGen = 0;
 /** Efter godkendt reveal: ingen flere clear/redraw (synligt streg-hop). */
 let mskPhoneOrientLayoutFrozen = false;
 function mskProjectsScheduleOrientationRelayout() {
+	try {
+		/* Allerede godkendt design for aktuel orientering — undgå hide/reveal-flicker ved dobbelt resize+orientationchange. */
+		const root = document.documentElement;
+		if (
+			mskPhoneOrientLayoutFrozen &&
+			!root.classList.contains('msk-projects-phone-orient-pending') &&
+			root.classList.contains('msk-projects-mindmap-painted') &&
+			typeof mskProjectsPhoneOrientIsBroken === 'function' &&
+			!mskProjectsPhoneOrientIsBroken()
+		) {
+			const deviceP = mskDeviceOrientationIsPortrait();
+			if (
+				(deviceP === false &&
+					root.classList.contains('msk-projects-phone-landscape') &&
+					root.classList.contains('msk-projects-phone-ls-ref-canvas')) ||
+				(deviceP === true && root.classList.contains('msk-projects-phone-portrait'))
+			) {
+				return;
+			}
+		}
+	} catch (_) {}
 	const gen = ++mskProjectsOrientSettleGen;
 	const t0 = Date.now();
 	mskPhoneOrientLayoutFrozen = false;
@@ -2502,6 +2579,10 @@ function mskProjectsScheduleOrientationRelayout() {
 			if (deviceP === false && typeof mskSyncProjectsPhoneLandscapeFit === 'function') {
 				mskSyncProjectsPhoneLandscapeFit();
 			}
+			/* SyncFit må ikke have åbnet opacity — genopret hide før reveal-check. */
+			try {
+				mskProjectsPhoneOrientHidePending();
+			} catch (_) {}
 			if (deviceP === true) {
 				try {
 					mskClearProjectsPhoneLandscapeRefCanvas();
@@ -2533,6 +2614,9 @@ function mskProjectsScheduleOrientationRelayout() {
 				if (cr && cr.height >= Math.min(ih * 0.55, 480)) {
 					mskProjectsPhoneOrientForceSpokeRebuild();
 				}
+				try {
+					mskProjectsPhoneOrientHidePending();
+				} catch (_) {}
 			}
 		} catch (_) {}
 		if (gen !== mskProjectsOrientSettleGen || mskPhoneOrientLayoutFrozen) return;
@@ -2798,6 +2882,9 @@ function mskProjectsPhoneOrientFollowUpRelayout(kind) {
 						mskSyncProjectsPhoneLandscapeFit();
 					} catch (_) {}
 					try {
+						mskProjectsPhoneOrientHidePending();
+					} catch (_) {}
+					try {
 						if (mskProjectsMindmapHasPortraitGridArtifacts()) {
 							mskProjectsMindmapClearPortraitGridArtifacts();
 						}
@@ -2882,7 +2969,10 @@ function mskProjectsMindmapRelayoutAfterTabletOrientation(force) {
 				'phone-portrait-zoom-stable',
 				'msk-mindmap-booting'
 			);
-			root.classList.add('msk-projects-phone-landscape', 'msk-projects-mindmap-painted');
+			/* Ikke mindmap-painted her — RevealIfReady styrer afsløring (ellers flash REPOP+NATURLI). */
+			root.classList.add('msk-projects-phone-landscape');
+			root.classList.remove('msk-projects-mindmap-painted');
+			root.classList.add('msk-projects-phone-orient-pending');
 			try {
 				mskPhoneLsFitFreeze = null;
 			} catch (_) {}
@@ -2899,10 +2989,18 @@ function mskProjectsMindmapRelayoutAfterTabletOrientation(force) {
 			try {
 				mskSyncProjectsPhoneLandscapeFit();
 			} catch (_) {}
+			try {
+				mskProjectsPhoneOrientHidePending();
+			} catch (_) {}
 			const c = document.querySelector('.brainstorm-container');
 			if (c) {
 				c.classList.remove('projects-mindmap--portrait', 'projects-mindmap--phone-canvas');
-				c.dataset.mskRevealed = '1';
+				/* Afvent RevealIfReady — ikke markér revealed midt i settle. */
+				try {
+					delete c.dataset.mskRevealed;
+				} catch (_) {
+					c.dataset.mskRevealed = '0';
+				}
 			}
 			/* Efter clear: tving ellipse-layout (ellers forbliver noder uden left/top) */
 			try {
@@ -12492,6 +12590,19 @@ document.addEventListener('DOMContentLoaded', function() {
 		try {
 			const container = document.querySelector('.brainstorm-container');
 			if (!container) return;
+			/* Telefon-rotation: aldrig force-reveal — kun RevealIfReady (godkendt LS/PT). */
+			try {
+				if (
+					document.body &&
+					document.body.classList.contains('projects-page') &&
+					document.documentElement.classList.contains('msk-projects-phone-orient-pending')
+				) {
+					if (typeof mskProjectsPhoneOrientRevealIfReady === 'function') {
+						mskProjectsPhoneOrientRevealIfReady(false);
+					}
+					return;
+				}
+			} catch (_) {}
 			document.documentElement.classList.remove('msk-mindmap-booting');
 			document.documentElement.classList.add('msk-projects-mindmap-painted');
 			document.documentElement.dataset.mskMindmapRevealed = '1';
@@ -19083,6 +19194,25 @@ document.addEventListener('DOMContentLoaded', function() {
 		function refreshProjectsMindmapLayout() {
 			/* Samle burst (resize + flere inner*-flap) — undgå at fjerne alle .dynamic-mindmap-line flere gange i træk */
 			try {
+				/* Viewport-flip: skjul før debounce-layout (ellers flash sideværts portræt). */
+				const root = document.documentElement;
+				const iw = window.innerWidth || 0;
+				const ih = window.innerHeight || 0;
+				const wide = iw > ih + 16;
+				const tall = ih > iw + 16;
+				if (
+					(wide && root.classList.contains('msk-projects-phone-portrait')) ||
+					(tall && root.classList.contains('msk-projects-phone-landscape'))
+				) {
+					try {
+						mskProjectsPhoneOrientHidePending();
+					} catch (_) {}
+					try {
+						mskProjectsScheduleOrientationRelayout();
+					} catch (_) {}
+				}
+			} catch (_) {}
+			try {
 				if (mskProjectsMindmapRefreshDebounce) clearTimeout(mskProjectsMindmapRefreshDebounce);
 			} catch {}
 			mskProjectsMindmapRefreshDebounce = setTimeout(() => {
@@ -20100,7 +20230,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update tirsdag 1 dec - klokken 23:53';
+			const stampText = 'update onsdag 2 dec - klokken 00:08';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

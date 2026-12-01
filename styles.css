@@ -21531,3 +21531,19 @@ html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .msk-
     visibility: hidden !important;
     pointer-events: none !important;
 }
+/*
+ * Før JS når orientationchange: portræt-klasser i landscape-viewport =
+ * det knækkede REPOP+NATURLI-bånd. Skjul mindmap+nav (papir OK).
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
+    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .navbar,
+    html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .msk-build-stamp,
+    html.msk-projects-phone-portrait-no-scroll body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-portrait-no-scroll body.projects-page.sketchbook-theme .navbar {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+}
