@@ -719,8 +719,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="byens-landhandel"],
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="byens-landhandel"] {
-	/* p829: lidt mere plads til større titel */
-	max-width: min(calc(340px * var(--phone-portrait-scale, 0.37)), 46vw) !important;
+	/* p835: mere plads til titel scale 2.15 */
+	max-width: min(calc(360px * var(--phone-portrait-scale, 0.37)), 48vw) !important;
 }
 
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="brainfarts"] .project-node__title,
@@ -746,8 +746,11 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="byens-landhandel"] .project-node__title-img--byens {
 	width: 100% !important;
 	max-width: 100% !important;
-	/* p834: større endnu (→2.10); +10px højre fra p830 */
-	transform: translateY(calc(6px * var(--phone-portrait-scale, 0.37))) scale(2.10) !important;
+	/* p835: klart større (1.82→2.15); +10px højre nudge */
+	transform: translate(
+		calc(10px * var(--phone-portrait-scale, 0.37)),
+		calc(6px * var(--phone-portrait-scale, 0.37))
+	) scale(2.15) !important;
 	transform-origin: center center !important;
 }
 
