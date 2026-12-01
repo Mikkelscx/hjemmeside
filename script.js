@@ -12111,8 +12111,9 @@ document.addEventListener('DOMContentLoaded', function() {
 				w += growRight;
 				dx = Math.round(dx + growRight * 0.5 - 12);
 			} else if (key === 'brainfarts') {
-				w = Math.round(w * 1.26);
-				h = Math.round(h * 1.24);
+				/* p822: oval lidt større så titel/trekant får plads */
+				w = Math.round(w * 1.38);
+				h = Math.round(h * 1.34);
 			} else if (key === 'byens') {
 				/*
 				 * Vandret oval omkring titel — lidt bredere (p413).
@@ -20028,7 +20029,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update tirsdag 1 dec - klokken 16:46';
+			const stampText = 'update tirsdag 1 dec - klokken 16:52';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

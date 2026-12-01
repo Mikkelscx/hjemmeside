@@ -711,7 +711,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 /* BRAINFARTS + BYENS — større (var for små ift. resten) */
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="brainfarts"],
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="brainfarts"] {
-	max-width: min(calc(340px * var(--phone-portrait-scale, 0.37)), 44vw) !important;
+	/* p822: lidt mere plads til større titel */
+	max-width: min(calc(380px * var(--phone-portrait-scale, 0.37)), 48vw) !important;
 	overflow: visible !important;
 	isolation: isolate !important;
 }
@@ -735,7 +736,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	z-index: 2 !important;
 	width: 100% !important;
 	max-width: 100% !important;
-	transform: translateY(calc(9px * var(--phone-portrait-scale, 0.37))) scale(1.48) !important;
+	/* p822: ~20% større titel (1.48→1.78) — matcher øvrige labels */
+	transform: translateY(calc(9px * var(--phone-portrait-scale, 0.37))) scale(1.78) !important;
 	transform-origin: center center !important;
 }
 
@@ -756,8 +758,9 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	right: auto !important;
 	bottom: auto !important;
 	margin: 0 !important;
-	width: 78% !important;
-	max-width: 78% !important;
+	/* p822: trekant følger større titel (78→90%) */
+	width: 90% !important;
+	max-width: 90% !important;
 	height: auto !important;
 	opacity: 0.72 !important;
 	pointer-events: none !important;
