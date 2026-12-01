@@ -21556,8 +21556,14 @@ html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.project
         visibility: hidden !important;
         pointer-events: none !important;
     }
-    /* Skal matche hide på `*` — ellers titler/spans inde i noder forbliver opacity:0. */
-    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
+    /* Skal matche hide på `*` — ellers titler/spans inde i noder forbliver opacity:0.
+     * Container: pointer-events none (ellers stjæler full-screen MENU-taps).
+     * frame-fill: forbliver skjult (hover-only på desktop). */
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: none !important;
+    }
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container *,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar *,
@@ -21565,6 +21571,57 @@ html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.project
     html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
         opacity: 1 !important;
         visibility: visible !important;
+    }
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node *,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node *,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .navbar *,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .nav-toggle,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .msk-build-stamp {
         pointer-events: auto !important;
     }
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .frame-fill,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .frame-fill.is-hovered,
+    html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container path.frame-fill {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+}
+
+/* Telefon: lyserøde hover-fills må ALDRIG vises (kun desktop mus-hover). */
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container .frame-fill,
+html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container .frame-fill.is-hovered,
+html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container .frame-fill,
+html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container .frame-fill.is-hovered,
+html.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container .frame-fill,
+html.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container .frame-fill.is-hovered {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+@media (hover: none) and (pointer: coarse) {
+    body.projects-page.sketchbook-theme .brainstorm-container .frame-fill,
+    body.projects-page.sketchbook-theme .brainstorm-container .frame-fill.is-hovered,
+    body.projects-page.sketchbook-theme .brainstorm-container path.frame-fill {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+}
+
+/* Telefon MENU: efter reveal — altid tappable (nuclear hide må ikke efterlade pe:none). */
+html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
+html.msk-projects-phone-landscape:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
+html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
+html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page .navbar,
+html.msk-projects-phone-landscape:not(.msk-projects-phone-orient-pending) body.projects-page .navbar,
+html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page .navbar {
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 25001 !important;
 }

@@ -2600,6 +2600,33 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 				)
 				.forEach(clearInlineHide);
 		} catch (_) {}
+		/* Hover-fills + connecting-lines må ikke stjæle taps / blive tvunget synlige. */
+		try {
+			const c2 = document.querySelector('.brainstorm-container');
+			if (c2) {
+				c2.style.setProperty('pointer-events', 'none', 'important');
+				c2.querySelectorAll('.frame-fill').forEach((el) => {
+					try {
+						el.classList.remove('is-hovered');
+						el.style.setProperty('opacity', '0', 'important');
+						el.style.setProperty('visibility', 'hidden', 'important');
+						el.style.setProperty('pointer-events', 'none', 'important');
+					} catch (_) {}
+				});
+				c2.querySelectorAll('.brain, .project-node, a.project-node').forEach((el) => {
+					try {
+						el.style.setProperty('pointer-events', 'auto', 'important');
+					} catch (_) {}
+				});
+			}
+		} catch (_) {}
+		try {
+			document.querySelectorAll('body.projects-page .navbar, body.projects-page .nav-toggle').forEach((el) => {
+				el.style.setProperty('pointer-events', 'auto', 'important');
+				el.style.setProperty('visibility', 'visible', 'important');
+				el.style.setProperty('opacity', '1', 'important');
+			});
+		} catch (_) {}
 		root.classList.remove('msk-projects-phone-orient-pending', 'msk-mindmap-booting');
 		root.classList.add('msk-projects-mindmap-painted');
 		/* Phone LS: kun denne klasse må vise mindmap i short-landscape CSS-gate. */
@@ -20490,7 +20517,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 00:30';
+			const stampText = 'update onsdag 2 dec - klokken 00:40';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
