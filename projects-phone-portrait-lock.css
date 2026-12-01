@@ -423,12 +423,33 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	transform-origin: center center !important;
 }
 
+/* DUREX / UNGE — lidt tykkere streg i phone PT (webp-tekst; matcher REPOP/TWISTER visuelt) */
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="durex"] .project-node__title-img--durex,
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node[href*="durex"] .project-node__title-img--durex {
 	width: 100% !important;
 	max-width: 100% !important;
 	transform: translateY(calc(10px * var(--phone-portrait-scale, 0.37))) scale(1.02) !important;
 	transform-origin: center center !important;
+	filter:
+		contrast(1.16)
+		drop-shadow(0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(-0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 -0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(0.38px -0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px -0.38px 0 rgba(26, 26, 26, 0.7)) !important;
+	-webkit-filter:
+		contrast(1.16)
+		drop-shadow(0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(-0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 -0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(0.38px -0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px -0.38px 0 rgba(26, 26, 26, 0.7)) !important;
 }
 
 html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node[href*="unge-mod-uv"] .project-node__title-img--unge-mod-uv,
@@ -437,6 +458,26 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 	max-width: 90% !important;
 	transform: translateY(calc(6px * var(--phone-portrait-scale, 0.37))) scale(0.9) !important;
 	transform-origin: center center !important;
+	filter:
+		contrast(1.16)
+		drop-shadow(0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(-0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 -0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(0.38px -0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px -0.38px 0 rgba(26, 26, 26, 0.7)) !important;
+	-webkit-filter:
+		contrast(1.16)
+		drop-shadow(0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(-0.55px 0 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0 -0.48px 0 rgba(26, 26, 26, 0.9))
+		drop-shadow(0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px 0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(0.38px -0.38px 0 rgba(26, 26, 26, 0.7))
+		drop-shadow(-0.38px -0.38px 0 rgba(26, 26, 26, 0.7)) !important;
 }
 
 /* TWISTER — titel + D&AD inde i cirklen (tablet translateY ~54px-ækvivalent) */
