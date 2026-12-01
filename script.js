@@ -12091,14 +12091,14 @@ document.addEventListener('DOMContentLoaded', function() {
 						}
 					} catch (_) {}
 				}
-				/* p819: Unge-cirkel lidt bredere endnu (1.12→1.19; cap 0.70→0.75) */
-				const maxRingW = Math.round(iw * 0.75);
+				/* p820: Unge-cirkel midt mellem p818/p819 (1.15; cap 0.72) */
+				const maxRingW = Math.round(iw * 0.72);
 				if (fitW > maxRingW) {
 					const s = maxRingW / fitW;
 					fitW = maxRingW;
 					fitH = Math.round(fitH * s);
 				}
-				w = Math.round(fitW * 1.19);
+				w = Math.round(fitW * 1.15);
 				h = Math.max(Math.round(iw * 0.17), Math.min(fitH, Math.round(fitW * 0.41)));
 				dy = Math.round(dy - 4);
 			} else if (key === 'kobajer') {
@@ -17872,8 +17872,8 @@ document.addEventListener('DOMContentLoaded', function() {
 				if (ipadPortraitRings) ungeStretchX = 1.82 * pRing;
 				else if (ipadLandscapeRings) ungeStretchX = 1;
 				else if (phonePortraitRings) {
-					/* p819: phone PT — cirkel ~19% bredere (SVG-fallback; HTML-lock er primær) */
-					ungeStretchX = 1.19;
+					/* p820: phone PT — midt mellem p818/p819 (SVG-fallback; HTML-lock er primær) */
+					ungeStretchX = 1.15;
 				} else if (mskIsProjectsPhoneLandscapeViewport()) {
 					/* Phone LS: større Unge mod UV-cirkel (matcher større titel) */
 					ungeStretchX = 1.44;
@@ -20028,7 +20028,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update tirsdag 1 dec - klokken 16:30';
+			const stampText = 'update tirsdag 1 dec - klokken 16:38';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
