@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p858';
+      var vEarly = '20260924p859';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -154,7 +154,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p858';
+        var v = '20260924p859';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -163,32 +163,43 @@
                 /* FOUC: skjul computer-navbar før CSS-fil loader i peel-iframes */
                 document.write('<style id="msk-preview-nav-fouc">html.transition-preview .navbar,html.transition-preview .nav-toggle,html.transition-preview .nav-menu,html.transition-preview .nav-scrim,html.transition-preview .edge-nav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style>');
             } else {
-                /* Tiny version-file i stedet for fuld HTML-fetch (~50KB → ~20B) */
-                try {
-                    var cacheKey = 'mskAssetVCheck';
-                    var cached = null;
-                    try { cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch (eC) {}
-                    var freshEnough = cached && cached.v === v && (Date.now() - (cached.t || 0)) < 120000;
-                    if (!freshEnough) {
-                        fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
-                            .then(function (r) { return r.text(); })
-                            .then(function (txt) {
-                                var live = String(txt || '').trim();
-                                if (!/^20260924p\d+$/.test(live)) live = v;
-                                try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS) {}
-                                if (q.get('v') !== live) {
-                                    q.set('v', live);
-                                    location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                                }
-                            })
-                            .catch(function () {
-                                if (q.get('v') !== v) {
-                                    q.set('v', v);
-                                    location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                                }
-                            });
-                    }
-                } catch (eFresh) {}
+            /* p859: one-shot ?v= only. NEVER _t. NEVER chase msk-v with location.replace
+             * (HTML↔msk-v / dual-Pages skew → Safari “gentagne problemer”). */
+            var hadT = q.has('_t');
+            if (hadT) q.delete('_t');
+            /* Drop legacy cache-busters that force unique URLs every load */
+            if (q.has('msknet')) q.delete('msknet');
+            var needV = q.get('v') !== v;
+            if (needV) q.set('v', v);
+            if (hadT || needV) {
+                var qs = q.toString();
+                var next = location.pathname + (qs ? ('?' + qs) : '') + (location.hash || '');
+                var guardKey = 'mskBootOnce:' + location.pathname;
+                var prev = '';
+                try { prev = sessionStorage.getItem(guardKey) || ''; } catch (eG) {}
+                if (prev !== next) {
+                    try { sessionStorage.setItem(guardKey, next); } catch (eS) {}
+                    location.replace(next);
+                    return;
+                }
+            }
+            /* msk-v.txt: session hint only — no navigation */
+            try {
+                var cacheKey = 'mskAssetVCheck';
+                var cached = null;
+                try { cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch (eC) {}
+                var freshEnough = cached && cached.v === v && (Date.now() - (cached.t || 0)) < 120000;
+                if (!freshEnough) {
+                    fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                        .then(function (r) { return r.text(); })
+                        .then(function (txt) {
+                            var live = String(txt || '').trim();
+                            if (!/^20260924p\d+$/.test(live)) live = v;
+                            try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS2) {}
+                        })
+                        .catch(function () {});
+                }
+            } catch (eFresh) {}
             }
         } catch (e) {}
         window.mskAssetV = v;
@@ -198,7 +209,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p858';
+      var v = window.mskAssetV || '20260924p859';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -335,10 +346,24 @@
           el.style.setProperty('visibility', 'hidden', 'important');
           el.style.setProperty('pointer-events', 'none', 'important');
         }
+        var lastEarlyHideAt = 0;
+        var lastEarlyHideReason = '';
         function earlyHide(reason) {
           try {
             if (!phoneBand()) return;
             if (document.body && !document.body.classList.contains('projects-page')) return;
+            var now = Date.now();
+            /* Throttle noisy resize/visualViewport while pending — avoids main-thread storms. */
+            if (reason === 'ls-without-ready' && (now - lastEarlyHideAt) < 320) return;
+            if (
+              reason === lastEarlyHideReason &&
+              (now - lastEarlyHideAt) < 120 &&
+              document.documentElement.classList.contains('msk-projects-phone-orient-pending')
+            ) {
+              return;
+            }
+            lastEarlyHideAt = now;
+            lastEarlyHideReason = reason || '';
             var html = document.documentElement;
             var lsReady = html.classList.contains('msk-projects-phone-ls-ready') &&
               !html.classList.contains('msk-projects-phone-orient-pending');
@@ -368,9 +393,12 @@
                 )
                 .forEach(stripHide);
             } catch (eUi) {}
-            try {
-              if (typeof window.__mskInjectMainScript === 'function') window.__mskInjectMainScript();
-            } catch (eInj) {}
+            /* Inject main script only on real orientation flips — not every resize tick. */
+            if (reason === 'orientation' || reason === 'aspect-flip' || reason === 'boot-ls') {
+              try {
+                if (typeof window.__mskInjectMainScript === 'function') window.__mskInjectMainScript();
+              } catch (eInj) {}
+            }
             try {
               if (typeof window.mskProjectsPhoneOrientHidePending === 'function') {
                 window.mskProjectsPhoneOrientHidePending();
@@ -743,7 +771,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p858" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p859" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -960,7 +988,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p858';
+      var v = window.mskAssetV || '20260924p859';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -980,7 +1008,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p858';
+        var v = window.mskAssetV || '20260924p859';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||

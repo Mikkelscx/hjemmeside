@@ -10,7 +10,7 @@
     <script>
     /* GitHub Pages cacher HTML i ~10 min — tving frisk about-URL så Om mig ikke hænger. */
     (function () {
-        var v = '20260924p858';
+        var v = '20260924p859';
         try {
             var q = new URLSearchParams(location.search || '');
             var phonePage = q.get('phonePage');
@@ -24,32 +24,44 @@
             }
             if (phonePage === 'bio') document.documentElement.classList.add('msk-about-phone-page-bio');
             /* Preview-iframes: ALDRIG location.replace — det crasher Safari/Chrome i loops. */
-            if (!q.has('preview') && q.get('v') !== v) {
-                q.set('v', v);
-                location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                return;
-            }
             if (!q.has('preview')) {
-                try {
-                    var cacheKey = 'mskAssetVCheck';
-                    var cached = null;
-                    try { cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch (eC) {}
-                    var freshEnough = cached && cached.v === v && (Date.now() - (cached.t || 0)) < 120000;
-                    if (!freshEnough) {
-                        fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
-                            .then(function (r) { return r.text(); })
-                            .then(function (txt) {
-                                var live = String(txt || '').trim();
-                                if (!/^20260924p\d+$/.test(live)) live = v;
-                                try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS) {}
-                                if (q.get('v') !== live) {
-                                    q.set('v', live);
-                                    location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                                }
-                            })
-                            .catch(function () {});
-                    }
-                } catch (eFresh) {}
+            /* p859: one-shot ?v= only. NEVER _t. NEVER chase msk-v with location.replace
+             * (HTML↔msk-v / dual-Pages skew → Safari “gentagne problemer”). */
+            var hadT = q.has('_t');
+            if (hadT) q.delete('_t');
+            /* Drop legacy cache-busters that force unique URLs every load */
+            if (q.has('msknet')) q.delete('msknet');
+            var needV = q.get('v') !== v;
+            if (needV) q.set('v', v);
+            if (hadT || needV) {
+                var qs = q.toString();
+                var next = location.pathname + (qs ? ('?' + qs) : '') + (location.hash || '');
+                var guardKey = 'mskBootOnce:' + location.pathname;
+                var prev = '';
+                try { prev = sessionStorage.getItem(guardKey) || ''; } catch (eG) {}
+                if (prev !== next) {
+                    try { sessionStorage.setItem(guardKey, next); } catch (eS) {}
+                    location.replace(next);
+                    return;
+                }
+            }
+            /* msk-v.txt: session hint only — no navigation */
+            try {
+                var cacheKey = 'mskAssetVCheck';
+                var cached = null;
+                try { cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch (eC) {}
+                var freshEnough = cached && cached.v === v && (Date.now() - (cached.t || 0)) < 120000;
+                if (!freshEnough) {
+                    fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                        .then(function (r) { return r.text(); })
+                        .then(function (txt) {
+                            var live = String(txt || '').trim();
+                            if (!/^20260924p\d+$/.test(live)) live = v;
+                            try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS2) {}
+                        })
+                        .catch(function () {});
+                }
+            } catch (eFresh) {}
             }
             /* Tiny: korrekt højde uden fuld script.js i peel-iframes */
             if (q.has('preview') || q.has('phonePage')) {
@@ -317,7 +329,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p858" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p859" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <main class="about-sketchbook">
@@ -367,7 +379,7 @@
 
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p858';
+        var v = window.mskAssetV || '20260924p859';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||

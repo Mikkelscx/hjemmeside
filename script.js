@@ -5313,14 +5313,16 @@ function mskMainDomBoot() {
 
 					try { e.preventDefault(); } catch {}
 					try { e.stopPropagation(); } catch {}
-					/* Append ?v= so target skips sync location.replace double-load (about/index/contact). */
+					/* Append stable ?v= once; never _t (Date.now nav loops Safari). */
 					let goHref = a.href;
 					try {
 						const u = new URL(a.href, location.href);
+						if (u.searchParams.has('_t')) u.searchParams.delete('_t');
+						if (u.searchParams.has('msknet')) u.searchParams.delete('msknet');
 						if (window.mskAssetV && !u.searchParams.has('v') && !u.searchParams.has('preview') && !u.searchParams.has('book')) {
 							u.searchParams.set('v', window.mskAssetV);
 						}
-						goHref = u.href;
+						goHref = u.pathname.split('/').pop() + u.search + u.hash;
 					} catch (_) {}
 					try {
 						window.location.assign(goHref);
@@ -20614,7 +20616,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 01:37';
+			const stampText = 'update torsdag 3 dec - klokken 00:48';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

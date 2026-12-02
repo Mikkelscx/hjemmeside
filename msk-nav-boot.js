@@ -18,6 +18,8 @@
 				var u = new URL(href, location.href);
 				if (u.origin !== location.origin) return href;
 				if (u.searchParams.has('preview') || u.searchParams.has('book')) return href;
+				if (u.searchParams.has('_t')) u.searchParams.delete('_t');
+				if (u.searchParams.has('msknet')) u.searchParams.delete('msknet');
 				if (!u.searchParams.has('v')) u.searchParams.set('v', v);
 				return u.pathname.split('/').pop() + u.search + u.hash;
 			} catch (e) {
