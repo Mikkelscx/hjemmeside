@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p857';
+      var vEarly = '20260924p858';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -154,7 +154,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p857';
+        var v = '20260924p858';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -198,7 +198,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p857';
+      var v = window.mskAssetV || '20260924p858';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -706,6 +706,11 @@
     </style>
 </head>
 <body class="sketchbook-theme projects-page">
+    <!-- p858: papirlinjer i HTML før deferred script.js — ellers blankt papir under orient-pending/MENU-fast boot -->
+    <div id="msk-paper-lines-layer" class="msk-paper-lines-layer" aria-hidden="true">
+        <div class="msk-paper-lines-layer__half msk-paper-lines-layer__half--left"></div>
+        <div class="msk-paper-lines-layer__half msk-paper-lines-layer__half--right"></div>
+    </div>
     <!-- Red margin lines for both pages -->
     <div class="left-margin"></div>
     <div class="right-margin"></div>
@@ -738,7 +743,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p857" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p858" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -955,7 +960,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p857';
+      var v = window.mskAssetV || '20260924p858';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -975,7 +980,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p857';
+        var v = window.mskAssetV || '20260924p858';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||

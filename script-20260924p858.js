@@ -1132,8 +1132,8 @@ function mskSyncProjectsPhonePortraitPaperFit(cx, cy, sFit) {
 		layer.style.setProperty('height', cover, 'important');
 		layer.style.setProperty('min-width', cover, 'important');
 		layer.style.setProperty('min-height', cover, 'important');
-		/* Under mindmap (z=3) — papirstreger må ikke ligge ovenpå ovaler */
-		layer.style.setProperty('z-index', '1', 'important');
+		/* z=2 over ::before (z=1) — under mindmap (z=3). z=1 + transform tabte streger i WebKit. */
+		layer.style.setProperty('z-index', '2', 'important');
 		layer.style.setProperty(
 			'transform',
 			`translate(-50%, -50%) translateY(${nudge}) scale(${fit})`,
@@ -1963,6 +1963,25 @@ function mskProjectsPhoneOrientIsBroken() {
 			if (c && c.classList.contains('projects-mindmap--portrait')) return true;
 			/* PT→LS / for stor fit: noder/ringe klippet af viewport. */
 			if (visible >= 6 && (minT < -4 || maxB > ih + 4 || minL < -10 || maxR > iw + 10)) return true;
+			/* Telefon LS: papirlinjer skal også være der (samme lag som portræt). */
+			try {
+				const paper = document.getElementById('msk-paper-lines-layer');
+				let layerOk = false;
+				if (paper) {
+					const pcs = window.getComputedStyle(paper);
+					const half = paper.querySelector('.msk-paper-lines-layer__half');
+					const hbg = half ? window.getComputedStyle(half).backgroundImage || '' : '';
+					const rect = paper.getBoundingClientRect();
+					layerOk =
+						pcs.display !== 'none' &&
+						pcs.visibility !== 'hidden' &&
+						parseFloat(pcs.opacity || '1') > 0.05 &&
+						rect.width > iw * 0.5 &&
+						rect.height > ih * 0.5 &&
+						!!(hbg && hbg !== 'none' && hbg.indexOf('repeating-linear-gradient') !== -1);
+				}
+				if (!layerOk) return true;
+			} catch (_) {}
 		}
 		return false;
 	} catch (_) {
@@ -2147,6 +2166,7 @@ function mskProjectsPhoneOrientHidePending() {
 			root.classList.contains('msk-projects-phone-portrait') ||
 			root.classList.contains('msk-projects-phone-landscape') ||
 			root.classList.contains('msk-projects-phone-aspect-ls') ||
+			root.classList.contains('msk-projects-phone-orient-pending') ||
 			!!(typeof mskIsProjectsPhonePortraitViewport === 'function' && mskIsProjectsPhonePortraitViewport()) ||
 			!!(typeof mskIsProjectsPhoneLandscapeViewport === 'function' && mskIsProjectsPhoneLandscapeViewport());
 		if (!phone) {
@@ -2164,6 +2184,7 @@ function mskProjectsPhoneOrientHidePending() {
 		} catch (_) {}
 		const c = document.querySelector('.brainstorm-container');
 		if (c) {
+			/* Inline opacity:1 from portrait boot beats stylesheet — always override. */
 			mskProjectsPhoneStripInlineReveal(c);
 			try {
 				c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines').forEach((el) => {
@@ -2578,6 +2599,10 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 			if (wantLs && mskPhoneOrientFlipAtMs > 0 && Date.now() - mskPhoneOrientFlipAtMs < 140) {
 				return false;
 			}
+		} catch (_) {}
+		/* p858: papirlinjer skal være på plads før afsløring (ellers blankt notesbog-papir). */
+		try {
+			mskEnsureProjectsPaperLinesAfterOrient();
 		} catch (_) {}
 		const clearInlineHide = (el) => {
 			try {
@@ -3534,6 +3559,11 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 			document.documentElement.classList.remove('msk-projects-phone-ls-ready');
 		} catch (_) {}
 		try {
+			if (typeof window.mskProjectsPhoneOrientEarlyHide === 'function') {
+				window.mskProjectsPhoneOrientEarlyHide('orientation');
+			}
+		} catch (_) {}
+		try {
 			mskProjectsPhoneSyncAspectClass();
 		} catch (_) {}
 		try {
@@ -4263,11 +4293,20 @@ function mskSketchbookPaperLinesDraw() {
 					document.documentElement.style.removeProperty('--sketchPaperMinH');
 					lastSketchPaperMinHPx = -1;
 				}
-				const skipPaperDraw =
-					document.documentElement.classList.contains('msk-projects-phone-orient-pending');
-				if (!skipPaperDraw) {
-					mskSketchbookPaperLinesDraw();
-				}
+						/* p858: altid opret/behold papir-lag — også under orient-pending.
+				 * (p856 defer + pending skip lod ::before-papir uden streger efter reveal.) */
+				mskSketchbookPaperLinesDraw();
+				try {
+					if (
+						document.body &&
+						document.body.classList.contains('projects-page') &&
+						(document.documentElement.classList.contains('msk-projects-phone-portrait') ||
+							document.documentElement.classList.contains('msk-projects-phone-landscape') ||
+							document.documentElement.classList.contains('msk-projects-phone-orient-pending'))
+					) {
+						mskEnsureProjectsPaperLinesAfterOrient();
+					}
+				} catch (_) {}
 			} catch {}
 		});
 	}
@@ -20575,7 +20614,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 01:20';
+			const stampText = 'update onsdag 2 dec - klokken 01:37';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

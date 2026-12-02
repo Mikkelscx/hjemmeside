@@ -253,7 +253,8 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .msk-paper-
 	height: var(--mskPaperCover, 100vmax) !important;
 	min-width: var(--mskPaperCover, 100vmax) !important;
 	min-height: var(--mskPaperCover, 100vmax) !important;
-	z-index: 1 !important;
+	/* z=2 over ::before (z=1) — ellers WebKit kan male papirfarve ovenpå stregerne */
+	z-index: 2 !important;
 	transform: translate3d(0, var(--mskPaperLineNudge, 0px), 0) !important;
 	-webkit-transform: translate3d(0, var(--mskPaperLineNudge, 0px), 0) !important;
 }
@@ -268,7 +269,7 @@ html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm
 html.msk-projects-phone-pt-ref-canvas.msk-projects-phone-portrait body.projects-page.sketchbook-theme .msk-paper-lines-layer {
 	left: auto !important;
 	top: auto !important;
-	z-index: 1 !important;
+	z-index: 2 !important;
 	/* left/top/transform inline fra mskSyncProjectsPhonePortraitPaperFit */
 }
 html.msk-projects-phone-pt-ref-canvas.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container {
