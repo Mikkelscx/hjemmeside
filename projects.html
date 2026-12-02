@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p859';
+      var vEarly = '20260924p860';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -154,7 +154,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p859';
+        var v = '20260924p860';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -209,7 +209,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p859';
+      var v = window.mskAssetV || '20260924p860';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -249,29 +249,40 @@
         pointer-events: none !important;
       }
     }
-    /* Telefon: skjul ALT UI under rotation — kun papir synligt (aldrig sideværts portræt) */
+    /* Telefon: skjul KUN mindmap under rotation — papir + MENU synlige (aldrig sideværts portræt) */
     html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container *,
-    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .navbar,
-    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .msk-build-stamp {
+    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container * {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
     }
+    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .navbar,
+    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .nav-toggle,
+    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .nav-toggle *,
+    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .msk-build-stamp {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
     /*
      * NUCLEAR FOUC gate (Safari): dims kan være landscape før orientation-media.
-     * Kort+bred = skjul mindmap+MENU indtil html.msk-projects-phone-ls-ready.
+     * Kort+bred = skjul mindmap indtil html.msk-projects-phone-ls-ready (MENU synlig).
      */
     @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
            (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
       body.projects-page.sketchbook-theme .brainstorm-container,
-      body.projects-page.sketchbook-theme .brainstorm-container *,
-      body.projects-page.sketchbook-theme .navbar,
-      body.projects-page.sketchbook-theme .nav-toggle,
-      body.projects-page.sketchbook-theme .msk-build-stamp {
+      body.projects-page.sketchbook-theme .brainstorm-container * {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
+      }
+      body.projects-page.sketchbook-theme .navbar,
+      body.projects-page.sketchbook-theme .nav-toggle,
+      body.projects-page.sketchbook-theme .nav-toggle *,
+      body.projects-page.sketchbook-theme .msk-build-stamp {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
       }
       html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container {
         opacity: 1 !important;
@@ -386,12 +397,21 @@
                 c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines').forEach(stripHide);
               } catch (eNodes) {}
             }
+            /* p860: MENU/chrome forbliver synlig — strip kun mindmap. */
             try {
               document
                 .querySelectorAll(
-                  'body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .msk-build-stamp'
+                  'body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .nav-toggle *, body.projects-page .msk-build-stamp'
                 )
-                .forEach(stripHide);
+                .forEach(function (el) {
+                  if (!el || !el.style) return;
+                  el.style.removeProperty('opacity');
+                  el.style.removeProperty('visibility');
+                  el.style.removeProperty('pointer-events');
+                  el.style.setProperty('opacity', '1', 'important');
+                  el.style.setProperty('visibility', 'visible', 'important');
+                  el.style.setProperty('pointer-events', 'auto', 'important');
+                });
             } catch (eUi) {}
             /* Inject main script only on real orientation flips — not every resize tick. */
             if (reason === 'orientation' || reason === 'aspect-flip' || reason === 'boot-ls') {
@@ -771,7 +791,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p859" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p860" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -988,7 +1008,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p859';
+      var v = window.mskAssetV || '20260924p860';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -1008,7 +1028,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p859';
+        var v = window.mskAssetV || '20260924p860';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
@@ -1028,6 +1048,20 @@
           var s = document.createElement('script');
           s.src = 'script-' + v + '.js';
           s.setAttribute('data-msk-main', '1');
+          /* p860: efter deferred load — kick settle hvis early-hide allerede satte pending. */
+          s.addEventListener('load', function () {
+            try {
+              if (
+                document.documentElement.classList.contains('msk-projects-phone-orient-pending') &&
+                typeof window.mskProjectsScheduleOrientationRelayout === 'function'
+              ) {
+                window.mskProjectsScheduleOrientationRelayout();
+              }
+              if (typeof window.mskProjectsPhoneOrientArmWatchdog === 'function') {
+                window.mskProjectsPhoneOrientArmWatchdog();
+              }
+            } catch (eLoadKick) {}
+          });
           (document.body || document.documentElement).appendChild(s);
         }
         window.__mskInjectMainScript = inject;

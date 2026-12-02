@@ -21570,7 +21570,7 @@ html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .msk-paper
     visibility: visible !important;
 }
 
-/* Sidste ord: skjul mindmap + nav under telefon-rotation (aldrig sideværts portræt). */
+/* Sidste ord: skjul KUN mindmap under telefon-rotation (papir + MENU synlige). */
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container,
 html.msk-projects-phone-orient-pending.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
 html.msk-projects-phone-orient-pending.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container,
@@ -21580,33 +21580,47 @@ html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brai
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines,
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container .connecting-lines *,
-html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .navbar,
-html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .msk-build-stamp,
 /* Aspect-class (JS dims) — Safari kan have iw>ih før orientation:landscape matcher */
 html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container,
-html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
-html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .navbar,
-html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .msk-build-stamp {
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container * {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
 }
+/* p860: MENU/chrome synlig under pending + før ls-ready. */
+html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .navbar,
+html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .nav-toggle,
+html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .nav-toggle *,
+html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .msk-build-stamp,
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .navbar,
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .nav-toggle,
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .nav-toggle *,
+html.msk-projects-phone-aspect-ls:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .msk-build-stamp {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
 /*
  * NUCLEAR gate: kort bred viewport = telefon-LS.
  * Safari: orientation-media lag'er bag dims — brug OGSÅ min-aspect-ratio.
- * Uden ls-ready: KUN papir. Ingen MENU/REPOP-bånd.
+ * Uden ls-ready: skjul mindmap (papir + MENU synlige) — aldrig REPOP-bånd.
  * (Ikke content-visibility:hidden — det nulstiller getBoundingClientRect → ReadyToReveal never.)
  */
 @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
        (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
     body.projects-page.sketchbook-theme .brainstorm-container,
-    body.projects-page.sketchbook-theme .brainstorm-container *,
-    body.projects-page.sketchbook-theme .navbar,
-    body.projects-page.sketchbook-theme .nav-toggle,
-    body.projects-page.sketchbook-theme .msk-build-stamp {
+    body.projects-page.sketchbook-theme .brainstorm-container * {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
+    }
+    body.projects-page.sketchbook-theme .navbar,
+    body.projects-page.sketchbook-theme .nav-toggle,
+    body.projects-page.sketchbook-theme .nav-toggle *,
+    body.projects-page.sketchbook-theme .msk-build-stamp {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
     }
     /* Skal matche hide på `*` — ellers titler/spans inde i noder forbliver opacity:0.
      * Container: pointer-events none (ellers stjæler full-screen MENU-taps).
@@ -21679,13 +21693,17 @@ html.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstor
     }
 }
 
-/* Telefon MENU-knap: tappable efter reveal — men IKKE dropdown-panelet. */
-html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
-html.msk-projects-phone-landscape:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
-html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page .nav-toggle,
-html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page .navbar,
-html.msk-projects-phone-landscape:not(.msk-projects-phone-orient-pending) body.projects-page .navbar,
-html.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page .navbar {
+/* Telefon MENU-knap: tappable også under pending — men IKKE dropdown-panelet. */
+html.msk-projects-phone-portrait body.projects-page .nav-toggle,
+html.msk-projects-phone-landscape body.projects-page .nav-toggle,
+html.msk-projects-phone-ls-ready body.projects-page .nav-toggle,
+html.msk-projects-phone-orient-pending body.projects-page .nav-toggle,
+html.msk-projects-phone-aspect-ls body.projects-page .nav-toggle,
+html.msk-projects-phone-portrait body.projects-page .navbar,
+html.msk-projects-phone-landscape body.projects-page .navbar,
+html.msk-projects-phone-ls-ready body.projects-page .navbar,
+html.msk-projects-phone-orient-pending body.projects-page .navbar,
+html.msk-projects-phone-aspect-ls body.projects-page .navbar {
     pointer-events: auto !important;
     visibility: visible !important;
     opacity: 1 !important;

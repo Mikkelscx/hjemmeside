@@ -2158,6 +2158,210 @@ function mskProjectsPhoneSyncAspectClass() {
 	} catch (_) {}
 }
 
+/** p860: pending-start + watchdog — aldrig permanent blank mindmap efter flip. */
+let mskPhoneOrientPendingSince = 0;
+let mskPhoneOrientWatchdogTimer = 0;
+function mskProjectsPhoneOrientEnsureChromeVisible() {
+	try {
+		document
+			.querySelectorAll(
+				'body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .nav-toggle *, body.projects-page .msk-build-stamp'
+			)
+			.forEach((el) => {
+				if (!el || !el.style) return;
+				el.style.removeProperty('opacity');
+				el.style.removeProperty('visibility');
+				el.style.removeProperty('pointer-events');
+				el.style.setProperty('opacity', '1', 'important');
+				el.style.setProperty('visibility', 'visible', 'important');
+				el.style.setProperty('pointer-events', 'auto', 'important');
+			});
+	} catch (_) {}
+}
+/** Strukturel soft-ready: godkendt LS/PT-klasser + noder — uden LinesMatchNodes (failsafe). */
+function mskProjectsPhoneOrientSoftApprovedReady() {
+	try {
+		const root = document.documentElement;
+		if (!root.classList.contains('msk-projects-phone-orient-pending')) return true;
+		const box = mskProjectsPhoneOrientEffectiveBox();
+		const iw = Math.max(1, box.w || window.innerWidth || 1);
+		const ih = Math.max(1, box.h || window.innerHeight || 1);
+		const deviceP = mskDeviceOrientationIsPortrait();
+		const wantPortrait = deviceP === true;
+		const wantLandscape = deviceP === false;
+		if (!wantPortrait && !wantLandscape) return false;
+		if (wantPortrait && root.classList.contains('msk-projects-phone-landscape')) return false;
+		if (wantLandscape && root.classList.contains('msk-projects-phone-portrait')) return false;
+		const c = document.querySelector('.brainstorm-container');
+		if (!c) return false;
+		const nodes = document.querySelectorAll('.brainstorm-container a.project-node');
+		if (nodes.length < 6) return false;
+		let positioned = 0;
+		nodes.forEach((n) => {
+			if (n.style.left) positioned += 1;
+		});
+		if (positioned < 6) return false;
+		const svg = document.querySelector('.connecting-lines');
+		const dyn = svg
+			? svg.querySelectorAll(
+					'image.dynamic-mindmap-line, .dynamic-mindmap-line, .msk-portrait-ring-overlay, image.hand-drawn-frame'
+				).length
+			: 0;
+		if (dyn < 4) return false;
+		if (wantPortrait) {
+			if (!root.classList.contains('msk-projects-phone-portrait')) return false;
+			if (root.classList.contains('msk-projects-phone-ls-ref-canvas')) return false;
+			if (!c.classList.contains('projects-mindmap--portrait')) return false;
+			const ch = c.getBoundingClientRect().height;
+			if (ch > 40 && ch < Math.min(ih * 0.38, 480)) return false;
+			return true;
+		}
+		if (wantLandscape) {
+			if (!root.classList.contains('msk-projects-phone-landscape')) return false;
+			if (c.classList.contains('projects-mindmap--portrait')) return false;
+			try {
+				if (mskProjectsMindmapHasPortraitGridArtifacts()) return false;
+			} catch (_) {}
+			if (!root.classList.contains('msk-projects-phone-ls-ref-canvas')) {
+				try {
+					if (typeof mskSyncProjectsPhoneLandscapeFit === 'function') mskSyncProjectsPhoneLandscapeFit();
+				} catch (_) {}
+				if (!root.classList.contains('msk-projects-phone-ls-ref-canvas')) return false;
+			}
+			let inView = 0;
+			let hasTw = false;
+			let hasKob = false;
+			let hasBf = false;
+			nodes.forEach((n) => {
+				const r = n.getBoundingClientRect();
+				let cx;
+				let cy;
+				if (r.width >= 4 && r.height >= 4) {
+					cx = r.left + r.width / 2;
+					cy = r.top + r.height / 2;
+				} else {
+					const l = parseFloat(n.style.left || '');
+					const t = parseFloat(n.style.top || '');
+					if (!(Number.isFinite(l) && Number.isFinite(t))) return;
+					cx = l;
+					cy = t;
+				}
+				if (cx >= -40 && cx <= iw + 40 && cy >= -40 && cy <= ih + 40) {
+					inView += 1;
+					const href = (n.getAttribute('href') || '').toLowerCase();
+					if (href.indexOf('twister') !== -1) hasTw = true;
+					if (href.indexOf('kobajer') !== -1) hasKob = true;
+					if (href.indexOf('brainfarts') !== -1) hasBf = true;
+				}
+			});
+			if (inView < 6 || !hasTw || !hasKob || !hasBf) return false;
+			return true;
+		}
+		return false;
+	} catch (_) {
+		return false;
+	}
+}
+function mskProjectsPhoneOrientArmWatchdog() {
+	try {
+		if (mskPhoneOrientWatchdogTimer) return;
+		mskPhoneOrientWatchdogTimer = window.setInterval(() => {
+			try {
+				const root = document.documentElement;
+				if (!root.classList.contains('msk-projects-phone-orient-pending')) {
+					window.clearInterval(mskPhoneOrientWatchdogTimer);
+					mskPhoneOrientWatchdogTimer = 0;
+					mskPhoneOrientPendingSince = 0;
+					return;
+				}
+				const age = Date.now() - (mskPhoneOrientPendingSince || Date.now());
+				mskProjectsPhoneOrientEnsureChromeVisible();
+				/* Hurtig poll: reveal så snart godkendt layout er klar. */
+				if (typeof mskProjectsPhoneOrientRevealIfReady === 'function') {
+					if (mskProjectsPhoneOrientRevealIfReady(age > 500)) {
+						window.clearInterval(mskPhoneOrientWatchdogTimer);
+						mskPhoneOrientWatchdogTimer = 0;
+						return;
+					}
+				}
+				/* Kick settle hvis deferred JS først landede efter flip. */
+				if (age > 180 && age < 1600 && typeof mskProjectsScheduleOrientationRelayout === 'function') {
+					if (!window.__mskPhoneOrientWatchdogKicked || Date.now() - window.__mskPhoneOrientWatchdogKicked > 420) {
+						window.__mskPhoneOrientWatchdogKicked = Date.now();
+						mskProjectsScheduleOrientationRelayout();
+					}
+				}
+				/* Failsafe soft: godkendt struktur uden LinesMatchNodes — aldrig broken intermediate. */
+				if (age > 700 && mskProjectsPhoneOrientSoftApprovedReady()) {
+					if (mskProjectsPhoneOrientRevealIfReady(true) || mskProjectsPhoneOrientForceRevealSoftApproved()) {
+						window.clearInterval(mskPhoneOrientWatchdogTimer);
+						mskPhoneOrientWatchdogTimer = 0;
+					}
+				}
+			} catch (_) {}
+		}, 90);
+	} catch (_) {}
+}
+/** Sidste udvej: afslør kun når SoftApprovedReady — aldrig force af broken state. */
+function mskProjectsPhoneOrientForceRevealSoftApproved() {
+	try {
+		if (!mskProjectsPhoneOrientSoftApprovedReady()) return false;
+		const prevFlip = mskPhoneOrientFlipAtMs;
+		mskPhoneOrientFlipAtMs = 0;
+		const ok = mskProjectsPhoneOrientRevealIfReady(true);
+		if (!ok && mskProjectsPhoneOrientSoftApprovedReady()) {
+			/* SoftApproved men ReadyToReveal stadig strict — clear flip-gate + soft portrait path. */
+			const root = document.documentElement;
+			try {
+				mskEnsureProjectsPaperLinesAfterOrient();
+			} catch (_) {}
+			const clearInlineHide = (el) => {
+				try {
+					if (!el || !el.style) return;
+					el.style.removeProperty('opacity');
+					el.style.removeProperty('visibility');
+					el.style.removeProperty('pointer-events');
+					el.style.removeProperty('content-visibility');
+				} catch (_) {}
+			};
+			const c = document.querySelector('.brainstorm-container');
+			if (c) {
+				clearInlineHide(c);
+				try {
+					c.querySelectorAll('*').forEach(clearInlineHide);
+				} catch (_) {}
+			}
+			mskProjectsPhoneOrientEnsureChromeVisible();
+			root.classList.remove('msk-projects-phone-orient-pending', 'msk-mindmap-booting');
+			root.classList.add('msk-projects-mindmap-painted');
+			try {
+				if (mskDeviceOrientationIsPortrait() === false || root.classList.contains('msk-projects-phone-landscape')) {
+					root.classList.add('msk-projects-phone-ls-ready');
+				} else {
+					root.classList.remove('msk-projects-phone-ls-ready');
+				}
+			} catch (_) {
+				if (root.classList.contains('msk-projects-phone-landscape')) {
+					root.classList.add('msk-projects-phone-ls-ready');
+				}
+			}
+			root.dataset.mskMindmapRevealed = '1';
+			mskProjectsOrientSettleGen += 1;
+			mskPhoneOrientLayoutFrozen = true;
+			mskPhoneOrientPendingSince = 0;
+			return true;
+		}
+		mskPhoneOrientFlipAtMs = prevFlip;
+		return !!ok;
+	} catch (_) {
+		return false;
+	}
+}
+try {
+	window.mskProjectsPhoneOrientSoftApprovedReady = mskProjectsPhoneOrientSoftApprovedReady;
+	window.mskProjectsPhoneOrientArmWatchdog = mskProjectsPhoneOrientArmWatchdog;
+} catch (_) {}
+
 function mskProjectsPhoneOrientHidePending() {
 	try {
 		if (!document.body || !document.body.classList.contains('projects-page')) return;
@@ -2176,9 +2380,14 @@ function mskProjectsPhoneOrientHidePending() {
 			const ih = box.h || window.innerHeight || 0;
 			if (shortSide > 640 && !(iw > ih + 8 && Math.min(iw, ih) <= 520)) return;
 		}
+		const wasPending = root.classList.contains('msk-projects-phone-orient-pending');
 		root.classList.add('msk-projects-phone-orient-pending');
 		root.classList.remove('msk-projects-mindmap-painted', 'msk-projects-phone-ls-ready');
 		root.classList.add('msk-mindmap-booting');
+		if (!wasPending || !mskPhoneOrientPendingSince) {
+			mskPhoneOrientPendingSince = Date.now();
+		}
+		mskProjectsPhoneOrientArmWatchdog();
 		try {
 			document.body.classList.remove('nav-open');
 		} catch (_) {}
@@ -2192,11 +2401,8 @@ function mskProjectsPhoneOrientHidePending() {
 				});
 			} catch (_) {}
 		}
-		try {
-			document
-				.querySelectorAll('body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .msk-build-stamp')
-				.forEach((el) => mskProjectsPhoneStripInlineReveal(el));
-		} catch (_) {}
+		/* MENU/chrome skal forblive synlig under pending — kun mindmap skjules. */
+		mskProjectsPhoneOrientEnsureChromeVisible();
 	} catch (_) {}
 }
 
@@ -2591,12 +2797,19 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 			);
 		}
 		if (!ok) return false;
-		/* Efter PT→LS: vent mindst 2 rAF (~32ms) så clear/ellipse er færdig — aldrig sync-reveal. */
+		/* Efter PT→LS: kort rAF-buffer så clear/ellipse er færdig — ikke lang blank. */
 		try {
 			const wantLs =
 				mskDeviceOrientationIsPortrait() === false ||
 				root.classList.contains('msk-projects-phone-landscape');
-			if (wantLs && mskPhoneOrientFlipAtMs > 0 && Date.now() - mskPhoneOrientFlipAtMs < 140) {
+			const pendingAge = mskPhoneOrientPendingSince ? Date.now() - mskPhoneOrientPendingSince : 9999;
+			/* Efter 280ms pending: spring flip-gate over — hellere reveal end stuck blank. */
+			if (
+				wantLs &&
+				pendingAge < 280 &&
+				mskPhoneOrientFlipAtMs > 0 &&
+				Date.now() - mskPhoneOrientFlipAtMs < 64
+			) {
 				return false;
 			}
 		} catch (_) {}
@@ -2621,13 +2834,7 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 				c.querySelectorAll('*').forEach(clearInlineHide);
 			} catch (_) {}
 		}
-		try {
-			document
-				.querySelectorAll(
-					'body.projects-page .navbar, body.projects-page .nav-toggle, body.projects-page .nav-toggle *, body.projects-page .msk-build-stamp'
-				)
-				.forEach(clearInlineHide);
-		} catch (_) {}
+		mskProjectsPhoneOrientEnsureChromeVisible();
 		/* Hover-fills + connecting-lines må ikke stjæle taps / blive tvunget synlige. */
 		try {
 			const c2 = document.querySelector('.brainstorm-container');
@@ -2647,13 +2854,6 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 					} catch (_) {}
 				});
 			}
-		} catch (_) {}
-		try {
-			document.querySelectorAll('body.projects-page .navbar, body.projects-page .nav-toggle').forEach((el) => {
-				el.style.setProperty('pointer-events', 'auto', 'important');
-				el.style.setProperty('visibility', 'visible', 'important');
-				el.style.setProperty('opacity', '1', 'important');
-			});
 		} catch (_) {}
 		/* Dropdown skal være lukket efter rotate/reveal — aldrig permanent synlig. */
 		try {
@@ -2687,6 +2887,13 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 			}
 		}
 		root.dataset.mskMindmapRevealed = '1';
+		mskPhoneOrientPendingSince = 0;
+		try {
+			if (mskPhoneOrientWatchdogTimer) {
+				window.clearInterval(mskPhoneOrientWatchdogTimer);
+				mskPhoneOrientWatchdogTimer = 0;
+			}
+		} catch (_) {}
 		/* Stop resterende settle-passes — ellers clear/redraw af streger = synlig flash. */
 		try {
 			mskProjectsOrientSettleGen += 1;
@@ -2872,9 +3079,12 @@ function mskProjectsScheduleOrientationRelayout() {
 		} catch (_) {}
 		if (gen !== mskProjectsOrientSettleGen || mskPhoneOrientLayoutFrozen) return;
 		try {
-			/* Soft først efter streger har haft tid til at matche noder. */
-			const soft = Date.now() - t0 > 900;
-			mskProjectsPhoneOrientRevealIfReady(soft);
+			/* Soft tidligere (p860) — undgå lang blank; LinesMatch stadig preferred. */
+			const soft = Date.now() - t0 > 420;
+			let revealed = mskProjectsPhoneOrientRevealIfReady(soft);
+			if (!revealed && Date.now() - t0 > 700 && typeof mskProjectsPhoneOrientForceRevealSoftApproved === 'function') {
+				mskProjectsPhoneOrientForceRevealSoftApproved();
+			}
 		} catch (_) {}
 	};
 	const step = () => {
@@ -2891,13 +3101,13 @@ function mskProjectsScheduleOrientationRelayout() {
 		let dimsReady = tall || wide || !!box.stuck;
 		if (deviceP === true) dimsReady = true; /* device portræt: mal med det samme (stuck LS-dims OK) */
 		else if (deviceP === false) dimsReady = wide || !!box.stuck;
-		if (!dimsReady && Date.now() - t0 < 900) {
+		if (!dimsReady && Date.now() - t0 < 500) {
 			window.requestAnimationFrame(step);
 			return;
 		}
 		paintPass();
 		/* Flere passes mens skjult indtil streger matcher — så freeze. */
-		[100, 280, 520, 800, 1200].forEach((ms) => {
+		[40, 100, 220, 400, 650, 950].forEach((ms) => {
 			window.setTimeout(() => {
 				if (gen !== mskProjectsOrientSettleGen || mskPhoneOrientLayoutFrozen) return;
 				paintPass();
@@ -2908,6 +3118,18 @@ function mskProjectsScheduleOrientationRelayout() {
 }
 try {
 	window.mskProjectsScheduleOrientationRelayout = mskProjectsScheduleOrientationRelayout;
+} catch (_) {}
+/* p860: deferred script load efter PT→LS — kick settle hvis early-hide allerede satte pending. */
+try {
+	if (
+		document.body &&
+		document.body.classList.contains('projects-page') &&
+		document.documentElement.classList.contains('msk-projects-phone-orient-pending')
+	) {
+		if (!mskPhoneOrientPendingSince) mskPhoneOrientPendingSince = Date.now();
+		mskProjectsPhoneOrientArmWatchdog();
+		mskProjectsScheduleOrientationRelayout();
+	}
 } catch (_) {}
 
 /** Seed papir-nudge + stabil cover-størrelse (max-side) — uændret ved LS↔PT. */
@@ -20616,7 +20838,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 00:48';
+			const stampText = 'update torsdag 3 dec - klokken 00:55';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
