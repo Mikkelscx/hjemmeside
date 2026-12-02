@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p855';
+      var vEarly = '20260924p856';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -154,7 +154,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p855';
+        var v = '20260924p856';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -178,14 +178,12 @@
                                 try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS) {}
                                 if (q.get('v') !== live) {
                                     q.set('v', live);
-                                    q.set('_t', String(Date.now()));
                                     location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
                                 }
                             })
                             .catch(function () {
                                 if (q.get('v') !== v) {
                                     q.set('v', v);
-                                    q.set('_t', String(Date.now()));
                                     location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
                                 }
                             });
@@ -200,7 +198,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p855';
+      var v = window.mskAssetV || '20260924p856';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -613,6 +611,7 @@
             </ul>
         </div>
     </nav>
+    <script src="msk-nav-boot.js?v=20260924p856" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -823,7 +822,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p855';
+      var v = window.mskAssetV || '20260924p856';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -843,8 +842,36 @@
     </script>
     <script>
     (function () {
-        /* Preview skal loade script så mindmap/design matcher under navbar-bladre. */
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p855') + '.js"><\/script>');
+        var v = window.mskAssetV || '20260924p856';
+        var isPreview = false;
+        try {
+          isPreview = new URLSearchParams(location.search || '').has('preview') ||
+            document.documentElement.classList.contains('transition-preview') ||
+            document.documentElement.classList.contains('home-book-preview');
+        } catch (eP) {}
+        /* Preview/book iframes: sync. Live page: defer so MENU (msk-nav-boot) stays instant. */
+        if (isPreview) {
+          document.write('<script src="script-' + v + '.js"><\/script>');
+          return;
+        }
+        var started = false;
+        function inject() {
+          if (started) return;
+          started = true;
+          var s = document.createElement('script');
+          s.src = 'script-' + v + '.js';
+          s.setAttribute('data-msk-main', '1');
+          document.body.appendChild(s);
+        }
+        try {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if ('requestIdleCallback' in window) window.requestIdleCallback(inject, { timeout: 200 });
+              else inject();
+            });
+          });
+        } catch (e) { inject(); }
+        document.addEventListener('pointerdown', inject, { once: true, capture: true });
     })();
     </script>
     <script>
