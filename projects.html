@@ -13,15 +13,16 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p854';
+      var vEarly = '20260924p855';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
         var ih0 = window.innerHeight || 1;
         var max0 = Math.max(iw0, ih0);
         var min0 = Math.min(iw0, ih0);
-        /* Kun telefon behøver profiles før boot-klasser */
-        if (max0 <= 1024 && min0 <= 640) {
+        var phoneBand0 = max0 <= 1024 && min0 <= 640;
+        /* Hele phone-båndet (PT+LS) — ellers mangler profiles efter rotation uden reload */
+        if (phoneBand0) {
           document.write('<script src="projects-phone-portrait-profiles.js?v=' + vEarly + '"><\/script>');
         }
       } catch (eProf) {}
@@ -150,10 +151,10 @@
     })();
     </script>
     <!-- Kun LCP (hjerne) preloads — titler/cirkler hentes via DOM/CSS uden at konkurrere om båndbredde -->
-    <link rel="preload" as="image" href="assets/brain-cartoon.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p854';
+        var v = '20260924p855';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -162,31 +163,34 @@
                 /* FOUC: skjul computer-navbar før CSS-fil loader i peel-iframes */
                 document.write('<style id="msk-preview-nav-fouc">html.transition-preview .navbar,html.transition-preview .nav-toggle,html.transition-preview .nav-menu,html.transition-preview .nav-scrim,html.transition-preview .edge-nav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style>');
             } else {
-                /* Ryd gamle freshness-markers der kunne låse browseren på forældet HTML */
+                /* Tiny version-file i stedet for fuld HTML-fetch (~50KB → ~20B) */
                 try {
-                    Object.keys(sessionStorage).forEach(function (k) {
-                        if (k.indexOf('mskHtmlFresh_') === 0) sessionStorage.removeItem(k);
-                    });
-                } catch (e0) {}
-                /* Spørg altid netværket (GH Pages cacher HTML i ~10 min) — undgå sessionStorage-lås */
-                fetch(location.pathname + '?msknet=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
-                    .then(function (r) { return r.text(); })
-                    .then(function (html) {
-                        var m = html.match(/var v = '(20260924p[0-9]+)'/);
-                        var live = (m && m[1]) ? m[1] : v;
-                        if (q.get('v') !== live) {
-                            q.set('v', live);
-                            q.set('_t', String(Date.now()));
-                            location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                        }
-                    })
-                    .catch(function () {
-                        if (q.get('v') !== v) {
-                            q.set('v', v);
-                            q.set('_t', String(Date.now()));
-                            location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                        }
-                    });
+                    var cacheKey = 'mskAssetVCheck';
+                    var cached = null;
+                    try { cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch (eC) {}
+                    var freshEnough = cached && cached.v === v && (Date.now() - (cached.t || 0)) < 120000;
+                    if (!freshEnough) {
+                        fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                            .then(function (r) { return r.text(); })
+                            .then(function (txt) {
+                                var live = String(txt || '').trim();
+                                if (!/^20260924p\d+$/.test(live)) live = v;
+                                try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS) {}
+                                if (q.get('v') !== live) {
+                                    q.set('v', live);
+                                    q.set('_t', String(Date.now()));
+                                    location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
+                                }
+                            })
+                            .catch(function () {
+                                if (q.get('v') !== v) {
+                                    q.set('v', v);
+                                    q.set('_t', String(Date.now()));
+                                    location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
+                                }
+                            });
+                    }
+                } catch (eFresh) {}
             }
         } catch (e) {}
         window.mskAssetV = v;
@@ -196,7 +200,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p854';
+      var v = window.mskAssetV || '20260924p855';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -204,8 +208,10 @@
         var min = Math.min(iw, ih);
         var inTabletBand = max >= 1024 && max <= 1366 && min >= 600;
         var inPhoneBand = max <= 1024 && min <= 640;
-        /* Desktop springer lock-CSS over (~55KB) — telefon arver tablet-lock */
-        if (inTabletBand || inPhoneBand) {
+        var portrait = !!(window.matchMedia && (window.matchMedia('(orientation: portrait)').matches || window.matchMedia('(max-aspect-ratio: 1/1)').matches)) || ih > iw + 16;
+        var tabletPt = inTabletBand && portrait;
+        /* Desktop + tablet-LS: ingen lock-CSS. Phone: begge (rotation PT↔LS uden reload). */
+        if (tabletPt || inPhoneBand) {
           document.write('<link rel="stylesheet" href="projects-ipad-portrait-lock.css?v=' + v + '">');
         }
         if (inPhoneBand) {
@@ -717,7 +723,7 @@
         <!-- Brain -->
         <div class="brain">
             <svg viewBox="0 0 100 100" width="200" height="200" aria-label="Brain">
-                <image href="assets/brain-cartoon.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" />
+                <image href="assets/brain-cartoon.webp" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" />
                 <!-- Eyes group for animation -->
                 <g class="eyes-group">
                     <!-- Eyes (sclera) -->
@@ -817,7 +823,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p854';
+      var v = window.mskAssetV || '20260924p855';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -825,7 +831,9 @@
         var min = Math.min(iw, ih);
         var inTabletBand = max >= 1024 && max <= 1366 && min >= 600;
         var inPhoneBand = max <= 1024 && min <= 640;
-        if (inTabletBand || inPhoneBand) {
+        var portrait = !!(window.matchMedia && (window.matchMedia('(orientation: portrait)').matches || window.matchMedia('(max-aspect-ratio: 1/1)').matches)) || ih > iw + 16;
+        var tabletPt = inTabletBand && portrait;
+        if (tabletPt || inPhoneBand) {
           document.write('<script src="projects-ipad-portrait-lock.js?v=' + v + '"><\/script>');
         }
       } catch (eLockJs) {
@@ -836,7 +844,7 @@
     <script>
     (function () {
         /* Preview skal loade script så mindmap/design matcher under navbar-bladre. */
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p854') + '.js"><\/script>');
+        document.write('<script src="script-' + (window.mskAssetV || '20260924p855') + '.js"><\/script>');
     })();
     </script>
     <script>

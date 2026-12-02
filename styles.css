@@ -1950,7 +1950,7 @@ body.ai-close-active > :not(.ai-close-transition):not(.navbar):not(.nav-scrim):n
         background:
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
             linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-            url("assets/notebook-leather.webp");
+            url("assets/notebook-leather-1400.webp");
         background-size: auto, auto, cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -1969,7 +1969,7 @@ body.ai-close-active > :not(.ai-close-transition):not(.navbar):not(.nav-scrim):n
         background:
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
             linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-            url("assets/notebook-leather.webp") !important;
+            url("assets/notebook-leather-1400.webp") !important;
         background-size: auto, auto, cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
@@ -2443,7 +2443,7 @@ body.ai-close-active > :not(.ai-close-transition):not(.navbar):not(.nav-scrim):n
         background:
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
             linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-            url("assets/notebook-leather.webp");
+            url("assets/notebook-leather-1400.webp");
         background-size: auto, auto, cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -2583,7 +2583,7 @@ body.ai-close-active > :not(.ai-close-transition):not(.navbar):not(.nav-scrim):n
         background:
             linear-gradient(90deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 38%, rgba(0,0,0,0.22) 72%, rgba(0,0,0,0.38) 100%),
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.10) 0%, transparent 55%),
-            url("assets/notebook-leather.webp");
+            url("assets/notebook-leather-1400.webp");
         background-size: auto, auto, cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -2713,7 +2713,7 @@ body.ai-close-active > :not(.ai-close-transition):not(.navbar):not(.nav-scrim):n
         background:
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
             linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-            url("assets/notebook-leather.webp") !important;
+            url("assets/notebook-leather-1400.webp") !important;
         background-size: auto, auto, cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
@@ -3472,7 +3472,7 @@ body.projects-contact-double-active > :not(.projects-contact-double-transition):
     background:
         radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
         linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-        url("assets/notebook-leather.webp");
+        url("assets/notebook-leather-1400.webp");
     background-size: auto, auto, cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -4867,7 +4867,7 @@ body.home-notebook-page.home-opened-projects {
         background:
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
             linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-            url("assets/notebook-leather.webp");
+            url("assets/notebook-leather-1400.webp");
         background-size: auto, auto, cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -4985,7 +4985,7 @@ body.home-notebook-page.home-opened-projects {
         background:
             linear-gradient(90deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 38%, rgba(0,0,0,0.22) 72%, rgba(0,0,0,0.38) 100%),
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.10) 0%, transparent 55%),
-            url("assets/notebook-leather.webp");
+            url("assets/notebook-leather-1400.webp");
         background-size: auto, auto, cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -5188,7 +5188,7 @@ body.home-notebook-page.home-opened-projects {
         background:
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
             linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-            url("assets/notebook-leather.webp");
+            url("assets/notebook-leather-1400.webp");
         background-size: auto, auto, cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -6617,7 +6617,7 @@ body.home-notebook-page.home-opening-projects .home-notebook__leaf-fan {
         background:
             radial-gradient(75% 50% at 30% 18%, rgba(255,255,255,0.08) 0%, transparent 55%),
             linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 20px),
-            url("assets/notebook-leather.webp");
+            url("assets/notebook-leather-1400.webp");
         background-size: auto, auto, cover;
         background-position: center;
         background-repeat: no-repeat;

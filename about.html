@@ -10,7 +10,7 @@
     <script>
     /* GitHub Pages cacher HTML i ~10 min — tving frisk about-URL så Om mig ikke hænger. */
     (function () {
-        var v = '20260924p854';
+        var v = '20260924p855';
         try {
             var q = new URLSearchParams(location.search || '');
             var phonePage = q.get('phonePage');
@@ -32,22 +32,26 @@
             }
             if (!q.has('preview')) {
                 try {
-                    Object.keys(sessionStorage).forEach(function (k) {
-                        if (k.indexOf('mskHtmlFresh_') === 0) sessionStorage.removeItem(k);
-                    });
-                } catch (e0) {}
-                fetch(location.pathname + '?msknet=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
-                    .then(function (r) { return r.text(); })
-                    .then(function (html) {
-                        var m = html.match(/var v = '(20260924p[0-9]+)'/);
-                        var live = (m && m[1]) ? m[1] : v;
-                        if (q.get('v') !== live) {
-                            q.set('v', live);
-                            q.set('_t', String(Date.now()));
-                            location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                        }
-                    })
-                    .catch(function () {});
+                    var cacheKey = 'mskAssetVCheck';
+                    var cached = null;
+                    try { cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch (eC) {}
+                    var freshEnough = cached && cached.v === v && (Date.now() - (cached.t || 0)) < 120000;
+                    if (!freshEnough) {
+                        fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                            .then(function (r) { return r.text(); })
+                            .then(function (txt) {
+                                var live = String(txt || '').trim();
+                                if (!/^20260924p\d+$/.test(live)) live = v;
+                                try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS) {}
+                                if (q.get('v') !== live) {
+                                    q.set('v', live);
+                                    q.set('_t', String(Date.now()));
+                                    location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
+                                }
+                            })
+                            .catch(function () {});
+                    }
+                } catch (eFresh) {}
             }
             /* Tiny: korrekt højde uden fuld script.js i peel-iframes */
             if (q.has('preview') || q.has('phonePage')) {
@@ -364,9 +368,35 @@
 
     <script>
     (function () {
-        /* Preview-iframes SKAL loade script (navbar-bladre skal vise rigtigt design).
-           transition-preview i script.js blokerer nestede peels — kant-peel er stadig slået fra på telefon. */
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p854') + '.js?v=' + (window.mskAssetV || '') + '"><\/script>');
+        var v = window.mskAssetV || '20260924p855';
+        var isPreview = false;
+        try {
+          isPreview = new URLSearchParams(location.search || '').has('preview') ||
+            document.documentElement.classList.contains('transition-preview');
+        } catch (eP) {}
+        /* Preview-iframes: sync load. Ellers udskyd parse til efter første paint. */
+        if (isPreview) {
+          document.write('<script src="script-' + v + '.js?v=' + v + '"><\/script>');
+          return;
+        }
+        var started = false;
+        function inject() {
+          if (started) return;
+          started = true;
+          var s = document.createElement('script');
+          s.src = 'script-' + v + '.js?v=' + v;
+          s.setAttribute('data-msk-main', '1');
+          document.body.appendChild(s);
+        }
+        try {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if ('requestIdleCallback' in window) window.requestIdleCallback(inject, { timeout: 350 });
+              else inject();
+            });
+          });
+        } catch (e) { inject(); }
+        document.addEventListener('pointerdown', inject, { once: true, capture: true });
     })();
     </script>
 </body>

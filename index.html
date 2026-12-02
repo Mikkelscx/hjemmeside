@@ -10,7 +10,7 @@
     <title>MSC - Mikkel's Portfolio</title>
     <script>
     (function () {
-        var v = '20260924p854';
+        var v = '20260924p855';
         try {
             var q = new URLSearchParams(location.search || '');
             if (!q.has('preview') && q.get('v') !== v) {
@@ -19,25 +19,29 @@
                 location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
                 return;
             }
-            /* Stuck cache: HTML siger allerede ?v=… men er gammel — revalidate mod netværk */
+            /* Tiny msk-v.txt (+ 2 min session skip) i stedet for fuld HTML-fetch */
             if (!q.has('preview')) {
                 try {
-                    Object.keys(sessionStorage).forEach(function (k) {
-                        if (k.indexOf('mskHtmlFresh_') === 0) sessionStorage.removeItem(k);
-                    });
-                } catch (e0) {}
-                fetch(location.pathname + '?msknet=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
-                    .then(function (r) { return r.text(); })
-                    .then(function (html) {
-                        var m = html.match(/var v = '(20260924p[0-9]+)'/);
-                        var live = (m && m[1]) ? m[1] : v;
-                        if (q.get('v') !== live) {
-                            q.set('v', live);
-                            q.set('_t', String(Date.now()));
-                            location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
-                        }
-                    })
-                    .catch(function () {});
+                    var cacheKey = 'mskAssetVCheck';
+                    var cached = null;
+                    try { cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null'); } catch (eC) {}
+                    var freshEnough = cached && cached.v === v && (Date.now() - (cached.t || 0)) < 120000;
+                    if (!freshEnough) {
+                        fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                            .then(function (r) { return r.text(); })
+                            .then(function (txt) {
+                                var live = String(txt || '').trim();
+                                if (!/^20260924p\d+$/.test(live)) live = v;
+                                try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: live, t: Date.now() })); } catch (eS) {}
+                                if (q.get('v') !== live) {
+                                    q.set('v', live);
+                                    q.set('_t', String(Date.now()));
+                                    location.replace(location.pathname + '?' + q.toString() + (location.hash || ''));
+                                }
+                            })
+                            .catch(function () {});
+                    }
+                } catch (eFresh) {}
             }
         } catch (e) {}
         window.mskAssetV = v;
@@ -45,6 +49,8 @@
     })();
     </script>
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
+    <link rel="preload" as="image" href="assets/notebook-leather-1400.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/Mikkels%20notesbog%20.webp" fetchpriority="high">
     <style id="msk-open-projects-fix">
     @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
         body.home-notebook-page.home-shift-projects .home-notebook__title,
@@ -206,8 +212,32 @@
     })();
     </script>
     <script>
-    (function () {
-        document.write('<script src="script-' + (window.mskAssetV || '20260924p854') + '.js"><\/script>');
+    (function mskDeferMainScript() {
+      /* Efter første paint — undgå 782KB parse der blokerer LCP på forsiden */
+      var v = window.mskAssetV || '20260924p855';
+      var started = false;
+      function inject() {
+        if (started) return;
+        started = true;
+        var s = document.createElement('script');
+        s.src = 'script-' + v + '.js';
+        s.setAttribute('data-msk-main', '1');
+        document.body.appendChild(s);
+      }
+      try {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            if ('requestIdleCallback' in window) {
+              window.requestIdleCallback(inject, { timeout: 350 });
+            } else {
+              inject();
+            }
+          });
+        });
+      } catch (e) {
+        inject();
+      }
+      document.addEventListener('pointerdown', inject, { once: true, capture: true });
     })();
     </script>
 </body>
