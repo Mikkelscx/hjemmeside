@@ -2147,6 +2147,7 @@ function mskProjectsPhoneOrientHidePending() {
 			root.classList.contains('msk-projects-phone-portrait') ||
 			root.classList.contains('msk-projects-phone-landscape') ||
 			root.classList.contains('msk-projects-phone-aspect-ls') ||
+			root.classList.contains('msk-projects-phone-orient-pending') ||
 			!!(typeof mskIsProjectsPhonePortraitViewport === 'function' && mskIsProjectsPhonePortraitViewport()) ||
 			!!(typeof mskIsProjectsPhoneLandscapeViewport === 'function' && mskIsProjectsPhoneLandscapeViewport());
 		if (!phone) {
@@ -2164,6 +2165,7 @@ function mskProjectsPhoneOrientHidePending() {
 		} catch (_) {}
 		const c = document.querySelector('.brainstorm-container');
 		if (c) {
+			/* Inline opacity:1 from portrait boot beats stylesheet — always override. */
 			mskProjectsPhoneStripInlineReveal(c);
 			try {
 				c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines').forEach((el) => {
@@ -3534,6 +3536,11 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 			document.documentElement.classList.remove('msk-projects-phone-ls-ready');
 		} catch (_) {}
 		try {
+			if (typeof window.mskProjectsPhoneOrientEarlyHide === 'function') {
+				window.mskProjectsPhoneOrientEarlyHide('orientation');
+			}
+		} catch (_) {}
+		try {
 			mskProjectsPhoneSyncAspectClass();
 		} catch (_) {}
 		try {
@@ -4537,7 +4544,10 @@ window.addEventListener(
 );
 
 // Simple JavaScript for any interactive functionality
-document.addEventListener('DOMContentLoaded', function() {
+// p856: deferred script inject (index/about/contact) often loads AFTER DOMContentLoaded —
+// must still boot, otherwise MENU + flips never bind.
+(function mskBindMainDomBoot() {
+function mskMainDomBoot() {
 	// If a page is loaded inside a transition iframe, render "clean" (no navbar),
 	// but keep the page's OWN paper design so it matches exactly.
 	(function applyTransitionPreviewMode() {
@@ -5179,7 +5189,9 @@ document.addEventListener('DOMContentLoaded', function() {
 		const menu = nav.querySelector('.nav-menu');
 		if (!menu) return;
 
-		if (nav.querySelector('.nav-toggle')) return;
+		/* msk-nav-boot.js already bound MENU clicks — keep that fast path. */
+		const existingToggle = nav.querySelector('.nav-toggle');
+		const alreadyBound = !!(existingToggle && existingToggle.getAttribute('data-msk-nav-bound') === '1');
 
 		let scrim = document.querySelector('.nav-scrim');
 		if (!scrim) {
@@ -5189,29 +5201,32 @@ document.addEventListener('DOMContentLoaded', function() {
 			document.body.appendChild(scrim);
 		}
 
-		const button = document.createElement('button');
-		button.type = 'button';
-		button.className = 'nav-toggle';
-		button.setAttribute('aria-label', 'Åbn menu');
-		button.setAttribute('aria-expanded', 'false');
+		let button = existingToggle;
+		if (!button) {
+			button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'nav-toggle';
+			button.setAttribute('aria-label', 'Åbn menu');
+			button.setAttribute('aria-expanded', 'false');
 
-		const menuId = (menu.getAttribute('id') || '').trim() || 'site-nav-menu';
-		menu.setAttribute('id', menuId);
-		button.setAttribute('aria-controls', menuId);
+			const menuId = (menu.getAttribute('id') || '').trim() || 'site-nav-menu';
+			menu.setAttribute('id', menuId);
+			button.setAttribute('aria-controls', menuId);
 
-		const bars = document.createElement('span');
-		bars.className = 'nav-toggle__bars';
-		const mid = document.createElement('span');
-		bars.appendChild(mid);
+			const bars = document.createElement('span');
+			bars.className = 'nav-toggle__bars';
+			const mid = document.createElement('span');
+			bars.appendChild(mid);
 
-		const label = document.createElement('span');
-		label.className = 'nav-toggle__label';
-		label.textContent = 'Menu';
+			const label = document.createElement('span');
+			label.className = 'nav-toggle__label';
+			label.textContent = 'Menu';
 
-		button.appendChild(bars);
-		button.appendChild(label);
+			button.appendChild(bars);
+			button.appendChild(label);
 
-		container.insertBefore(button, container.firstChild);
+			container.insertBefore(button, container.firstChild);
+		}
 
 		function setOpen(nextOpen) {
 			document.body.classList.toggle('nav-open', !!nextOpen);
@@ -5231,55 +5246,70 @@ document.addEventListener('DOMContentLoaded', function() {
 			return document.body.classList.contains('nav-open');
 		}
 
-		button.addEventListener('click', () => setOpen(!isOpen()));
-		scrim.addEventListener('click', () => setOpen(false));
+		if (!alreadyBound) {
+			button.setAttribute('data-msk-nav-bound', '1');
+			button.addEventListener('click', () => setOpen(!isOpen()));
+			scrim.addEventListener('click', () => setOpen(false));
 
-		/*
-		 * Én navigation pr. tryk: tidligere pointerup + touchend + click kunne udløse flere location.assign
-		 * (Safari + Chrome → netværksfejl). Book-/AI-flip kører på document capture og sætter preventDefault —
-		 * her i bubble-fasen ser vi defaultPrevented og styrer kun menu + “almindelige” links.
-		 */
-		menu.addEventListener('click', (e) => {
-			try {
-				if (!isBurgerVisible() && !isOpen()) return;
-
-				const a = e.target && e.target.closest ? e.target.closest('a') : null;
-				if (!a || !menu.contains(a)) return;
-				const hrefAttr = (a.getAttribute('href') || '').trim();
-				if (!hrefAttr || hrefAttr.startsWith('#')) return;
-				if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-
-				try { closeMobileBurgerMenu(true); } catch {}
-
-				if (e.defaultPrevented) {
-					return;
-				}
-
-				const now = Date.now();
-				if (now - __mskMenuNavGateMs < 650) {
-					try { e.preventDefault(); } catch {}
-					return;
-				}
-				__mskMenuNavGateMs = now;
-
-				try { e.preventDefault(); } catch {}
-				try { e.stopPropagation(); } catch {}
+			/*
+			 * Én navigation pr. tryk: tidligere pointerup + touchend + click kunne udløse flere location.assign
+			 * (Safari + Chrome → netværksfejl). Book-/AI-flip kører på document capture og sætter preventDefault —
+			 * her i bubble-fasen ser vi defaultPrevented og styrer kun menu + “almindelige” links.
+			 */
+			menu.addEventListener('click', (e) => {
 				try {
-					window.location.assign(a.href);
-				} catch {
-					try {
-						window.location.href = a.href;
-					} catch {}
-				}
-			} catch (_) {}
-		});
+					if (!isBurgerVisible() && !isOpen()) return;
 
-		window.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape') setOpen(false);
-		});
+					const a = e.target && e.target.closest ? e.target.closest('a') : null;
+					if (!a || !menu.contains(a)) return;
+					const hrefAttr = (a.getAttribute('href') || '').trim();
+					if (!hrefAttr || hrefAttr.startsWith('#')) return;
+					if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+					try { closeMobileBurgerMenu(true); } catch {}
+
+					if (e.defaultPrevented) {
+						return;
+					}
+
+					const now = Date.now();
+					if (now - __mskMenuNavGateMs < 650) {
+						try { e.preventDefault(); } catch {}
+						return;
+					}
+					__mskMenuNavGateMs = now;
+
+					try { e.preventDefault(); } catch {}
+					try { e.stopPropagation(); } catch {}
+					/* Append ?v= so target skips sync location.replace double-load (about/index/contact). */
+					let goHref = a.href;
+					try {
+						const u = new URL(a.href, location.href);
+						if (window.mskAssetV && !u.searchParams.has('v') && !u.searchParams.has('preview') && !u.searchParams.has('book')) {
+							u.searchParams.set('v', window.mskAssetV);
+						}
+						goHref = u.href;
+					} catch (_) {}
+					try {
+						window.location.assign(goHref);
+					} catch {
+						try {
+							window.location.href = goHref;
+						} catch {}
+					}
+				} catch (_) {}
+			});
+
+			window.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') setOpen(false);
+			});
+		}
 
 		window.addEventListener('resize', () => {
-			if (!isPhoneViewport()) setOpen(false);
+			if (!isPhoneViewport()) {
+				try { closeMobileBurgerMenu(); } catch (_) {}
+				try { if (typeof window.__mskNavClose === 'function') window.__mskNavClose(); } catch (_) {}
+			}
 		});
 
 		/* iPad m.fl.: ved rotation kan layout-opdatering og burger-@media være ude af trit — luk menu og ryd overflow-lock */
@@ -5287,6 +5317,9 @@ document.addEventListener('DOMContentLoaded', function() {
 			const unlock = () => {
 				try {
 					closeMobileBurgerMenu();
+				} catch (_) {}
+				try {
+					if (typeof window.__mskNavClose === 'function') window.__mskNavClose();
 				} catch (_) {}
 				try {
 					if (!document.body.classList.contains('msk-asset-lightbox-open')) {
@@ -19613,7 +19646,13 @@ document.addEventListener('DOMContentLoaded', function() {
 			setTimeout(initBrainAnimations, 50);
 		}
 	});
-});
+}
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', mskMainDomBoot);
+} else {
+	mskMainDomBoot();
+}
+})();
 
 /* Samme video-play design hvis DOM allerede er klar (script sidst i body), ved tilbage fra bfcache, m.m. */
 try {
@@ -20543,7 +20582,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 2 dec - klokken 00:59';
+			const stampText = 'update onsdag 2 dec - klokken 01:26';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
