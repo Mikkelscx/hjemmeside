@@ -15641,8 +15641,39 @@ function mskMainDomBoot() {
 		let twisterTonguePhaseStart = 0;
 		let twisterTongueFirstRun = true;
 
+		function mskProjectsTongueHoverAllowed() {
+			// Tongue is desktop hover UX only — never on phone / coarse touch Projekter.
+			try {
+				if (typeof mskProjectsMindmapHoverVisualsEnabled === 'function') {
+					return !!mskProjectsMindmapHoverVisualsEnabled();
+				}
+			} catch (err) { /* fall through */ }
+			const html = document.documentElement;
+			if (
+				html.classList.contains('msk-projects-phone-portrait') ||
+				html.classList.contains('msk-projects-phone-landscape') ||
+				html.classList.contains('msk-projects-phone-aspect-ls') ||
+				html.classList.contains('msk-projects-phone-aspect-pt')
+			) {
+				return false;
+			}
+			try {
+				if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+					return false;
+				}
+			} catch (err2) { /* ignore */ }
+			return true;
+		}
+
 		function createTwisterTongues() {
 			if (!brain) return;
+			// Phone / no-hover: do not mount tongue imgs at all
+			if (!mskProjectsTongueHoverAllowed()) {
+				brain.querySelectorAll('.brain-tongue').forEach((el) => {
+					try { el.remove(); } catch (err) { /* ignore */ }
+				});
+				return;
+			}
 			const src = `assets/${encodeURIComponent('tunge til hjerne.webp')}`;
 
 			// If already exists, just update src (so swapping assets works without reload)
@@ -15675,6 +15706,11 @@ function mskMainDomBoot() {
 
 		function startTwisterTongue() {
 			if (!brain) return;
+			if (!mskProjectsTongueHoverAllowed()) {
+				stopTwisterTongue();
+				createTwisterTongues(); // removes any leftover tongue nodes on phone
+				return;
+			}
 			createTwisterTongues();
 
 			const over = brain.querySelector('.brain-tongue.tongue-over');
@@ -21072,7 +21108,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 15:25';
+			const stampText = 'update torsdag 3 dec - klokken 16:54';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
