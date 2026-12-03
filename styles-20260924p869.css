@@ -7308,6 +7308,26 @@ body.projects-page.sketchbook-theme .brain .korn-asset {
     opacity: 1;
 }
 
+/* Phone / no-hover: tongue is desktop hover-only — never show on touch Projekter */
+html.msk-projects-phone-portrait .brain-tongue,
+html.msk-projects-phone-landscape .brain-tongue,
+html.msk-projects-phone-aspect-ls .brain-tongue,
+html.msk-projects-phone-aspect-pt .brain-tongue {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    body.projects-page .brain-tongue {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+}
+
 /* Old keyframes removed (now computed from the mouth path each frame) */
 
 /* Embarrassed eyes when the brain farts */
