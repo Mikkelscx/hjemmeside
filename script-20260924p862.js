@@ -1869,12 +1869,21 @@ function mskProjectsPhoneOrientIsBroken() {
 		const ih = box.h || window.innerHeight || 0;
 		const wide = iw > ih + 16 || box.landscape;
 		const tall = ih > iw + 16 || box.portrait;
+		const rawIw = Math.round(window.innerWidth || 0);
+		const rawIh = Math.round(window.innerHeight || 0);
+		const rawWide = rawIw > rawIh + 16;
+		const rawTall = rawIh > rawIw + 16;
 		const root = document.documentElement;
 		/* Enhed landskab men HTML stadig portræt (video: sideværts kun REPOP/NATURLI). */
 		if (deviceP === false && root.classList.contains('msk-projects-phone-portrait')) return true;
 		if (deviceP === true && root.classList.contains('msk-projects-phone-landscape')) return true;
 		if (wide && root.classList.contains('msk-projects-phone-portrait')) return true;
 		if (tall && root.classList.contains('msk-projects-phone-landscape')) return true;
+		/* p861: rå viewport vinder over swapped EffectiveBox (squashed LS-bånd i PT). */
+		if (rawTall && root.classList.contains('msk-projects-phone-landscape')) return true;
+		if (rawWide && root.classList.contains('msk-projects-phone-portrait')) return true;
+		if (rawTall && root.classList.contains('msk-projects-phone-ls-ref-canvas')) return true;
+		if (rawTall && root.classList.contains('msk-projects-phone-ls-ready')) return true;
 
 		const phoneLs =
 			!!(typeof mskIsProjectsPhoneLandscapeViewport === 'function' && mskIsProjectsPhoneLandscapeViewport()) ||
@@ -2133,6 +2142,45 @@ function mskProjectsPhoneStripInlineReveal(el) {
 	} catch (_) {}
 }
 
+/**
+ * p862: rå viewport-aspect klar til reveal.
+ * ALDRIG reveal på stuck-EffectiveBox alene — det malede LS i stadig-høj viewport
+ * (REPOP+NATURLI-bånd) og squashed LS-bånd i PT.
+ * Acceptér inner* ELLER visualViewport ELLER screen.* aspect (Safari lag-hierarki).
+ * Layout må gerne køre mens skjult; reveal først når mindst ét rå signal matcher.
+ */
+function mskProjectsPhoneOrientRawAspectReady(wantPortrait, wantLandscape) {
+	try {
+		const iw = Math.round(window.innerWidth || 0);
+		const ih = Math.round(window.innerHeight || 0);
+		let vw = iw;
+		let vh = ih;
+		try {
+			const vv = window.visualViewport;
+			if (vv && vv.width > 40 && vv.height > 40) {
+				vw = Math.round(vv.width);
+				vh = Math.round(vv.height);
+			}
+		} catch (_) {}
+		let sw = 0;
+		let sh = 0;
+		try {
+			sw = Math.round((window.screen && (window.screen.width || window.screen.availWidth)) || 0);
+			sh = Math.round((window.screen && (window.screen.height || window.screen.availHeight)) || 0);
+		} catch (_) {}
+		const rawWide = iw > ih + 16 || vw > vh + 16 || (sw > 40 && sh > 40 && sw > sh + 16);
+		const rawTall = ih > iw + 16 || vh > vw + 16 || (sw > 40 && sh > 40 && sh > sw + 16);
+		if (wantLandscape) return !!rawWide;
+		if (wantPortrait) return !!rawTall;
+		return false;
+	} catch (_) {
+		return false;
+	}
+}
+try {
+	window.mskProjectsPhoneOrientRawAspectReady = mskProjectsPhoneOrientRawAspectReady;
+} catch (_) {}
+
 /** Synk aspect-klasse fra dims (Safari: iw>ih før orientation-media). */
 function mskProjectsPhoneSyncAspectClass() {
 	try {
@@ -2145,22 +2193,62 @@ function mskProjectsPhoneSyncAspectClass() {
 			root.classList.remove('msk-projects-phone-aspect-ls', 'msk-projects-phone-aspect-pt');
 			return;
 		}
-		if (iw > ih + 8) {
+		const deviceP = mskDeviceOrientationIsPortrait();
+		/* Device vinder over midlertidigt byttede dims under rotation. */
+		if (deviceP === false || (deviceP !== true && iw > ih + 8)) {
 			root.classList.add('msk-projects-phone-aspect-ls');
 			root.classList.remove('msk-projects-phone-aspect-pt');
 			if (!root.classList.contains('msk-projects-phone-ls-ready')) {
 				mskProjectsPhoneOrientHidePending();
 			}
-		} else if (ih > iw + 8) {
+		} else if (deviceP === true || ih > iw + 8) {
 			root.classList.add('msk-projects-phone-aspect-pt');
 			root.classList.remove('msk-projects-phone-aspect-ls', 'msk-projects-phone-ls-ready');
 		}
 	} catch (_) {}
 }
 
-/** p860: pending-start + watchdog — aldrig permanent blank mindmap efter flip. */
+/** p860/p861: pending-start + watchdog — aldrig permanent blank / broken efter flip. */
 let mskPhoneOrientPendingSince = 0;
 let mskPhoneOrientWatchdogTimer = 0;
+let mskPhoneOrientHealthTimer = 0;
+function mskProjectsPhoneOrientArmHealthPoll() {
+	try {
+		if (mskPhoneOrientHealthTimer) return;
+		mskPhoneOrientHealthTimer = window.setInterval(() => {
+			try {
+				if (!document.body || !document.body.classList.contains('projects-page')) return;
+				const root = document.documentElement;
+				const phone =
+					root.classList.contains('msk-projects-phone-portrait') ||
+					root.classList.contains('msk-projects-phone-landscape') ||
+					root.classList.contains('msk-projects-phone-orient-pending') ||
+					!!(typeof mskIsProjectsPhonePortraitViewport === 'function' && mskIsProjectsPhonePortraitViewport()) ||
+					!!(typeof mskIsProjectsPhoneLandscapeViewport === 'function' && mskIsProjectsPhoneLandscapeViewport());
+				if (!phone) return;
+				if (root.classList.contains('msk-projects-phone-orient-pending')) {
+					mskProjectsPhoneOrientArmWatchdog();
+					return;
+				}
+				let broken = false;
+				try {
+					broken =
+						typeof mskProjectsPhoneOrientIsBroken === 'function' && mskProjectsPhoneOrientIsBroken();
+				} catch (_) {}
+				if (!broken) return;
+				/* Visible broken design (REPOP-bånd / squashed LS) — skjul + settle igen. */
+				mskPhoneOrientLayoutFrozen = false;
+				mskProjectsPhoneOrientHidePending();
+				if (typeof mskProjectsScheduleOrientationRelayout === 'function') {
+					mskProjectsScheduleOrientationRelayout();
+				}
+			} catch (_) {}
+		}, 280);
+	} catch (_) {}
+}
+try {
+	window.mskProjectsPhoneOrientArmHealthPoll = mskProjectsPhoneOrientArmHealthPoll;
+} catch (_) {}
 function mskProjectsPhoneOrientEnsureChromeVisible() {
 	try {
 		document
@@ -2178,6 +2266,32 @@ function mskProjectsPhoneOrientEnsureChromeVisible() {
 			});
 	} catch (_) {}
 }
+/** Resolve want PT/LS: device først, ellers rå aspect (undgå null → stuck blank forever). */
+function mskProjectsPhoneOrientWantFlags() {
+	try {
+		const deviceP = mskDeviceOrientationIsPortrait();
+		if (deviceP === true) return { wantPortrait: true, wantLandscape: false };
+		if (deviceP === false) return { wantPortrait: false, wantLandscape: true };
+		const iw = Math.round(window.innerWidth || 0);
+		const ih = Math.round(window.innerHeight || 0);
+		if (iw > ih + 16) return { wantPortrait: false, wantLandscape: true };
+		if (ih > iw + 16) return { wantPortrait: true, wantLandscape: false };
+		try {
+			if (typeof window.mskProjectsPhoneOrientRawAspectHint === 'function') {
+				const a = window.mskProjectsPhoneOrientRawAspectHint();
+				if (a && a.wide && !a.tall) return { wantPortrait: false, wantLandscape: true };
+				if (a && a.tall && !a.wide) return { wantPortrait: true, wantLandscape: false };
+			}
+		} catch (_) {}
+		return { wantPortrait: false, wantLandscape: false };
+	} catch (_) {
+		return { wantPortrait: false, wantLandscape: false };
+	}
+}
+try {
+	window.mskProjectsPhoneOrientWantFlags = mskProjectsPhoneOrientWantFlags;
+} catch (_) {}
+
 /** Strukturel soft-ready: godkendt LS/PT-klasser + noder — uden LinesMatchNodes (failsafe). */
 function mskProjectsPhoneOrientSoftApprovedReady() {
 	try {
@@ -2186,10 +2300,12 @@ function mskProjectsPhoneOrientSoftApprovedReady() {
 		const box = mskProjectsPhoneOrientEffectiveBox();
 		const iw = Math.max(1, box.w || window.innerWidth || 1);
 		const ih = Math.max(1, box.h || window.innerHeight || 1);
-		const deviceP = mskDeviceOrientationIsPortrait();
-		const wantPortrait = deviceP === true;
-		const wantLandscape = deviceP === false;
+		const flags = mskProjectsPhoneOrientWantFlags();
+		const wantPortrait = flags.wantPortrait;
+		const wantLandscape = flags.wantLandscape;
 		if (!wantPortrait && !wantLandscape) return false;
+		/* p862: rå aspect skal matche — ellers sideværts PT / squashed LS. */
+		if (!mskProjectsPhoneOrientRawAspectReady(wantPortrait, wantLandscape)) return false;
 		if (wantPortrait && root.classList.contains('msk-projects-phone-landscape')) return false;
 		if (wantLandscape && root.classList.contains('msk-projects-phone-portrait')) return false;
 		const c = document.querySelector('.brainstorm-container');
@@ -2213,7 +2329,9 @@ function mskProjectsPhoneOrientSoftApprovedReady() {
 			if (root.classList.contains('msk-projects-phone-ls-ref-canvas')) return false;
 			if (!c.classList.contains('projects-mindmap--portrait')) return false;
 			const ch = c.getBoundingClientRect().height;
-			if (ch > 40 && ch < Math.min(ih * 0.38, 480)) return false;
+			const rawIh = Math.round(window.innerHeight || 0);
+			const tallRef = Math.max(ih, rawIh);
+			if (ch > 40 && ch < Math.min(tallRef * 0.38, 480)) return false;
 			return true;
 		}
 		if (wantLandscape) {
@@ -2268,7 +2386,23 @@ function mskProjectsPhoneOrientArmWatchdog() {
 		mskPhoneOrientWatchdogTimer = window.setInterval(() => {
 			try {
 				const root = document.documentElement;
+				/* p861: også reparér broken afsløret state (ikke kun pending). */
 				if (!root.classList.contains('msk-projects-phone-orient-pending')) {
+					let broken = false;
+					try {
+						broken =
+							typeof mskProjectsPhoneOrientIsBroken === 'function' && mskProjectsPhoneOrientIsBroken();
+					} catch (_) {}
+					if (broken) {
+						try {
+							mskPhoneOrientLayoutFrozen = false;
+							mskProjectsPhoneOrientHidePending();
+							if (typeof mskProjectsScheduleOrientationRelayout === 'function') {
+								mskProjectsScheduleOrientationRelayout();
+							}
+						} catch (_) {}
+						return;
+					}
 					window.clearInterval(mskPhoneOrientWatchdogTimer);
 					mskPhoneOrientWatchdogTimer = 0;
 					mskPhoneOrientPendingSince = 0;
@@ -2284,10 +2418,12 @@ function mskProjectsPhoneOrientArmWatchdog() {
 						return;
 					}
 				}
-				/* Kick settle hvis deferred JS først landede efter flip. */
-				if (age > 180 && age < 1600 && typeof mskProjectsScheduleOrientationRelayout === 'function') {
-					if (!window.__mskPhoneOrientWatchdogKicked || Date.now() - window.__mskPhoneOrientWatchdogKicked > 420) {
+				/* p861: keep kicking settle mens pending — ikke stop ved 1.6s (iOS dims kan lande sent). */
+				if (age > 180 && typeof mskProjectsScheduleOrientationRelayout === 'function') {
+					const gap = age < 2000 ? 420 : age < 6000 ? 900 : 1400;
+					if (!window.__mskPhoneOrientWatchdogKicked || Date.now() - window.__mskPhoneOrientWatchdogKicked > gap) {
 						window.__mskPhoneOrientWatchdogKicked = Date.now();
+						mskPhoneOrientLayoutFrozen = false;
 						mskProjectsScheduleOrientationRelayout();
 					}
 				}
@@ -2306,6 +2442,9 @@ function mskProjectsPhoneOrientArmWatchdog() {
 function mskProjectsPhoneOrientForceRevealSoftApproved() {
 	try {
 		if (!mskProjectsPhoneOrientSoftApprovedReady()) return false;
+		/* SoftApproved inkluderer allerede RawAspectReady — dobbelt-check. */
+		const flags = mskProjectsPhoneOrientWantFlags();
+		if (!mskProjectsPhoneOrientRawAspectReady(flags.wantPortrait, flags.wantLandscape)) return false;
 		const prevFlip = mskPhoneOrientFlipAtMs;
 		mskPhoneOrientFlipAtMs = 0;
 		const ok = mskProjectsPhoneOrientRevealIfReady(true);
@@ -2388,6 +2527,7 @@ function mskProjectsPhoneOrientHidePending() {
 			mskPhoneOrientPendingSince = Date.now();
 		}
 		mskProjectsPhoneOrientArmWatchdog();
+		mskProjectsPhoneOrientArmHealthPoll();
 		try {
 			document.body.classList.remove('nav-open');
 		} catch (_) {}
@@ -2542,10 +2682,12 @@ function mskProjectsPhoneOrientReadyToReveal() {
 		const box = mskProjectsPhoneOrientEffectiveBox();
 		const iw = Math.max(1, box.w || window.innerWidth || 1);
 		const ih = Math.max(1, box.h || window.innerHeight || 1);
-		const deviceP = mskDeviceOrientationIsPortrait();
-		const wantPortrait = deviceP === true;
-		const wantLandscape = deviceP === false;
+		const flags = mskProjectsPhoneOrientWantFlags();
+		const wantPortrait = flags.wantPortrait;
+		const wantLandscape = flags.wantLandscape;
 		if (!wantPortrait && !wantLandscape) return false;
+		/* p862: rå aspect skal matche før reveal (undgå sideværts PT / squashed LS). */
+		if (!mskProjectsPhoneOrientRawAspectReady(wantPortrait, wantLandscape)) return false;
 		/* Mode-mismatch = ikke klar (fuld isBroken blokerer ellers forever mens vi maler). */
 		if (wantPortrait && root.classList.contains('msk-projects-phone-landscape')) return false;
 		if (wantLandscape && root.classList.contains('msk-projects-phone-portrait')) return false;
@@ -2600,10 +2742,12 @@ function mskProjectsPhoneOrientReadyToReveal() {
 			if (root.classList.contains('msk-projects-phone-ls-ref-canvas')) return false;
 			if (!c.classList.contains('projects-mindmap--portrait')) return false;
 			if (positioned < 6) return false;
-			/* Afvis kun klassisk squashed ~430px-bånd — ikke kræv 55% (safe-area/nav). */
-			if (spanH > 0 && spanH < Math.min(ih * 0.38, 480)) return false;
+			/* Afvis kun klassisk squashed ~430px-bånd — brug rå viewport-højde (ikke swapped). */
+			const rawIh = Math.round(window.innerHeight || 0);
+			const tallRef = Math.max(ih, rawIh);
+			if (spanH > 0 && spanH < Math.min(tallRef * 0.38, 480)) return false;
 			const ch = c.getBoundingClientRect().height;
-			if (ch > 40 && ch < Math.min(ih * 0.38, 480)) return false;
+			if (ch > 40 && ch < Math.min(tallRef * 0.38, 480)) return false;
 			const cw = c.getBoundingClientRect().width;
 			if (cw > 40 && Math.abs(cw - 932) < 8 && Math.abs(ch - 430) < 8) return false;
 			/* Ring-overlays skal findes før Twister/Købajer-streger under hjernen er korrekte. */
@@ -2773,28 +2917,34 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 		const root = document.documentElement;
 		if (!root.classList.contains('msk-projects-phone-orient-pending')) return false;
 		let ok = mskProjectsPhoneOrientReadyToReveal();
-		/* Efter flere passes: blød portræt-afsløring — stadig kræv streger der matcher noder. */
-		if (!ok && allowSoftPortrait && mskDeviceOrientationIsPortrait() === true) {
-			const c = document.querySelector('.brainstorm-container');
-			const positioned = document.querySelectorAll(
-				'.brainstorm-container a.project-node[style*="left"]'
-			).length;
-			const svg = document.querySelector('.connecting-lines');
-			const dyn = svg
-				? svg.querySelectorAll(
-						'image.dynamic-mindmap-line, .dynamic-mindmap-line, .msk-portrait-ring-overlay, image.hand-drawn-frame'
-					).length
-				: 0;
-			ok = !!(
-				root.classList.contains('msk-projects-phone-portrait') &&
-				!root.classList.contains('msk-projects-phone-landscape') &&
-				!root.classList.contains('msk-projects-phone-ls-ref-canvas') &&
-				c &&
-				c.classList.contains('projects-mindmap--portrait') &&
-				positioned >= 6 &&
-				dyn >= 4 &&
-				mskProjectsPhoneOrientLinesMatchNodes()
-			);
+		/* Efter flere passes: blød portræt-afsløring — stadig kræv streger + rå PT-aspect. */
+		if (!ok && allowSoftPortrait) {
+			const flags = mskProjectsPhoneOrientWantFlags();
+			if (
+				flags.wantPortrait &&
+				mskProjectsPhoneOrientRawAspectReady(true, false)
+			) {
+				const c = document.querySelector('.brainstorm-container');
+				const positioned = document.querySelectorAll(
+					'.brainstorm-container a.project-node[style*="left"]'
+				).length;
+				const svg = document.querySelector('.connecting-lines');
+				const dyn = svg
+					? svg.querySelectorAll(
+							'image.dynamic-mindmap-line, .dynamic-mindmap-line, .msk-portrait-ring-overlay, image.hand-drawn-frame'
+						).length
+					: 0;
+				ok = !!(
+					root.classList.contains('msk-projects-phone-portrait') &&
+					!root.classList.contains('msk-projects-phone-landscape') &&
+					!root.classList.contains('msk-projects-phone-ls-ref-canvas') &&
+					c &&
+					c.classList.contains('projects-mindmap--portrait') &&
+					positioned >= 6 &&
+					dyn >= 4 &&
+					mskProjectsPhoneOrientLinesMatchNodes()
+				);
+			}
 		}
 		if (!ok) return false;
 		/* Efter PT→LS: kort rAF-buffer så clear/ellipse er færdig — ikke lang blank. */
@@ -2876,10 +3026,15 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 		root.classList.add('msk-projects-mindmap-painted');
 		/* Phone LS: kun denne klasse må vise mindmap i short-landscape CSS-gate. */
 		try {
-			if (mskDeviceOrientationIsPortrait() === false || root.classList.contains('msk-projects-phone-landscape')) {
+			const flagsR = mskProjectsPhoneOrientWantFlags();
+			if (flagsR.wantLandscape || root.classList.contains('msk-projects-phone-landscape')) {
 				root.classList.add('msk-projects-phone-ls-ready');
+				root.classList.remove('msk-projects-phone-portrait-no-scroll');
 			} else {
 				root.classList.remove('msk-projects-phone-ls-ready');
+				if (flagsR.wantPortrait || root.classList.contains('msk-projects-phone-portrait')) {
+					root.classList.add('msk-projects-phone-portrait-no-scroll');
+				}
 			}
 		} catch (_) {
 			if (root.classList.contains('msk-projects-phone-landscape')) {
@@ -2955,7 +3110,8 @@ function mskProjectsScheduleOrientationRelayout() {
 	} catch (_) {}
 	try {
 		if (document.body && document.body.classList.contains('projects-page')) {
-			const deviceP = mskDeviceOrientationIsPortrait();
+			const flags = mskProjectsPhoneOrientWantFlags();
+			const deviceP = flags.wantPortrait ? true : flags.wantLandscape ? false : mskDeviceOrientationIsPortrait();
 			const root = document.documentElement;
 			if (deviceP === false) {
 				root.classList.remove(
@@ -2978,9 +3134,10 @@ function mskProjectsScheduleOrientationRelayout() {
 				root.classList.remove('msk-projects-phone-landscape', 'msk-projects-phone-ls-ref-canvas');
 				root.classList.add(
 					'msk-projects-phone-portrait',
-					'msk-projects-phone-portrait-no-scroll',
 					'phone-portrait-zoom-stable'
 				);
+				/* no-scroll først efter reveal — UnlockViewport skal kunne tø dims. */
+				root.classList.remove('msk-projects-phone-portrait-no-scroll');
 				try {
 					mskClearProjectsPhoneLandscapeRefCanvas();
 				} catch (_) {}
@@ -3033,7 +3190,8 @@ function mskProjectsScheduleOrientationRelayout() {
 		} catch (_) {}
 		if (gen !== mskProjectsOrientSettleGen || mskPhoneOrientLayoutFrozen) return;
 		try {
-			const deviceP = mskDeviceOrientationIsPortrait();
+			const flags = mskProjectsPhoneOrientWantFlags();
+			const deviceP = flags.wantPortrait ? true : flags.wantLandscape ? false : mskDeviceOrientationIsPortrait();
 			if (deviceP === false && typeof mskSyncProjectsPhoneLandscapeFit === 'function') {
 				mskSyncProjectsPhoneLandscapeFit();
 			}
@@ -3092,24 +3250,33 @@ function mskProjectsScheduleOrientationRelayout() {
 		try {
 			mskProjectsPhoneOrientHidePending();
 		} catch (_) {}
+		try {
+			mskProjectsPhoneOrientUnlockViewport();
+		} catch (_) {}
 		const box = mskProjectsPhoneOrientEffectiveBox();
 		const iw = box.w || window.innerWidth || 0;
 		const ih = box.h || window.innerHeight || 0;
-		const deviceP = mskDeviceOrientationIsPortrait();
+		const flags = mskProjectsPhoneOrientWantFlags();
 		const tall = ih > iw + 16;
 		const wide = iw > ih + 16;
-		let dimsReady = tall || wide || !!box.stuck;
-		if (deviceP === true) dimsReady = true; /* device portræt: mal med det samme (stuck LS-dims OK) */
-		else if (deviceP === false) dimsReady = wide || !!box.stuck;
-		if (!dimsReady && Date.now() - t0 < 500) {
+		const rawReady = mskProjectsPhoneOrientRawAspectReady(flags.wantPortrait, flags.wantLandscape);
+		/* p862: paint mens skjult må bruge EffectiveBox/stuck — reveal gates kræver rå aspect. */
+		let dimsReady = tall || wide || !!box.stuck || rawReady;
+		if (flags.wantPortrait || flags.wantLandscape) {
+			dimsReady = rawReady || !!box.stuck || Date.now() - t0 > 500;
+		}
+		if (!dimsReady && Date.now() - t0 < 1200) {
 			window.requestAnimationFrame(step);
 			return;
 		}
 		paintPass();
-		/* Flere passes mens skjult indtil streger matcher — så freeze. */
-		[40, 100, 220, 400, 650, 950].forEach((ms) => {
+		/* Flere passes mens skjult — inkl. lange retries til iOS dims lander. */
+		[40, 100, 220, 400, 650, 950, 1400, 2200, 3500, 5000, 7000].forEach((ms) => {
 			window.setTimeout(() => {
 				if (gen !== mskProjectsOrientSettleGen || mskPhoneOrientLayoutFrozen) return;
+				try {
+					mskProjectsPhoneOrientUnlockViewport();
+				} catch (_) {}
 				paintPass();
 			}, ms);
 		});
@@ -3119,16 +3286,15 @@ function mskProjectsScheduleOrientationRelayout() {
 try {
 	window.mskProjectsScheduleOrientationRelayout = mskProjectsScheduleOrientationRelayout;
 } catch (_) {}
-/* p860: deferred script load efter PT→LS — kick settle hvis early-hide allerede satte pending. */
+/* p860/p861: deferred script load efter flip — kick settle + health hvis early-hide satte pending. */
 try {
-	if (
-		document.body &&
-		document.body.classList.contains('projects-page') &&
-		document.documentElement.classList.contains('msk-projects-phone-orient-pending')
-	) {
-		if (!mskPhoneOrientPendingSince) mskPhoneOrientPendingSince = Date.now();
-		mskProjectsPhoneOrientArmWatchdog();
-		mskProjectsScheduleOrientationRelayout();
+	if (document.body && document.body.classList.contains('projects-page')) {
+		mskProjectsPhoneOrientArmHealthPoll();
+		if (document.documentElement.classList.contains('msk-projects-phone-orient-pending')) {
+			if (!mskPhoneOrientPendingSince) mskPhoneOrientPendingSince = Date.now();
+			mskProjectsPhoneOrientArmWatchdog();
+			mskProjectsScheduleOrientationRelayout();
+		}
 	}
 } catch (_) {}
 
@@ -3725,6 +3891,12 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 (function mskProjectsIpadLandscapeBootstrap() {
 	let lastAspect = '';
 	function aspectKey() {
+		/* p861: device-orient først — ellers misser flip når inner* er stuck. */
+		try {
+			const deviceP = mskDeviceOrientationIsPortrait();
+			if (deviceP === false) return 'ls';
+			if (deviceP === true) return 'pt';
+		} catch (_) {}
 		const iw = window.innerWidth || 0;
 		const ih = window.innerHeight || 0;
 		return iw > ih + 16 ? 'ls' : ih > iw + 16 ? 'pt' : 'sq';
@@ -20838,7 +21010,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 00:55';
+			const stampText = 'update torsdag 3 dec - klokken 01:14';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
