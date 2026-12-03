@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p860';
+      var vEarly = '20260924p861';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -154,7 +154,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p860';
+        var v = '20260924p861';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -209,7 +209,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p860';
+      var v = window.mskAssetV || '20260924p861';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -437,6 +437,19 @@
         window.mskProjectsPhoneOrientEarlyHide = earlyHide;
         var lastAspect = '';
         function aspectKey() {
+          /* p861: device-orient først — ellers misser flip når inner* er stuck. */
+          try {
+            var so = window.screen && window.screen.orientation && window.screen.orientation.type;
+            if (so && String(so).indexOf('landscape') === 0) return 'ls';
+            if (so && String(so).indexOf('portrait') === 0) return 'pt';
+          } catch (eSo) {}
+          try {
+            if (typeof window.orientation === 'number' && !isNaN(window.orientation)) {
+              var a = Math.abs(window.orientation) % 180;
+              if (a === 90) return 'ls';
+              if (a === 0) return 'pt';
+            }
+          } catch (eOr) {}
           var iw = window.innerWidth || 0;
           var ih = window.innerHeight || 0;
           return iw > ih + 16 ? 'ls' : ih > iw + 16 ? 'pt' : 'sq';
@@ -791,7 +804,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p860" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p861" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -1008,7 +1021,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p860';
+      var v = window.mskAssetV || '20260924p861';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -1028,7 +1041,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p860';
+        var v = window.mskAssetV || '20260924p861';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
@@ -1051,6 +1064,9 @@
           /* p860: efter deferred load — kick settle hvis early-hide allerede satte pending. */
           s.addEventListener('load', function () {
             try {
+              if (typeof window.mskProjectsPhoneOrientArmHealthPoll === 'function') {
+                window.mskProjectsPhoneOrientArmHealthPoll();
+              }
               if (
                 document.documentElement.classList.contains('msk-projects-phone-orient-pending') &&
                 typeof window.mskProjectsScheduleOrientationRelayout === 'function'
