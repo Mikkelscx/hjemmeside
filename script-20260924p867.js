@@ -2219,6 +2219,7 @@ function mskProjectsPhoneSyncAspectClass() {
 let mskPhoneOrientPendingSince = 0;
 let mskPhoneOrientWatchdogTimer = 0;
 let mskPhoneOrientHealthTimer = 0;
+let mskPhoneOrientHealthBrokenTries = 0;
 function mskProjectsPhoneOrientArmHealthPoll() {
 	try {
 		if (mskPhoneOrientHealthTimer) return;
@@ -2242,7 +2243,13 @@ function mskProjectsPhoneOrientArmHealthPoll() {
 					broken =
 						typeof mskProjectsPhoneOrientIsBroken === 'function' && mskProjectsPhoneOrientIsBroken();
 				} catch (_) {}
-				if (!broken) return;
+				if (!broken) {
+					mskPhoneOrientHealthBrokenTries = 0;
+					return;
+				}
+				/* p866: cap broken-retry thrash — never infinite hide/relayout loops. */
+				if (mskPhoneOrientHealthBrokenTries >= 12) return;
+				mskPhoneOrientHealthBrokenTries += 1;
 				/* Visible broken design (REPOP-bånd / squashed LS) — skjul + settle igen. */
 				mskPhoneOrientLayoutFrozen = false;
 				mskProjectsPhoneOrientHidePending();
@@ -2250,7 +2257,7 @@ function mskProjectsPhoneOrientArmHealthPoll() {
 					mskProjectsScheduleOrientationRelayout();
 				}
 			} catch (_) {}
-		}, 280);
+		}, 400);
 	} catch (_) {}
 }
 try {
@@ -5090,6 +5097,8 @@ function mskMainDomBoot() {
 	// The page turns only on a click-drag.
 	(function initCornerFoldHoverHints() {
 		try {
+			/* Telefon: ingen hover-fold / kant-peel — skip DOM + pointermove storm. */
+			if (typeof mskIsPhoneMenuNavOnly === 'function' && mskIsPhoneMenuNavOnly()) return;
 			if (document.querySelector('.corner-fold-hints')) return;
 			const layer = document.createElement('div');
 			layer.className = 'corner-fold-hints';
@@ -5102,6 +5111,9 @@ function mskMainDomBoot() {
 			`;
 			document.body.appendChild(layer);
 		} catch {}
+		try {
+			if (typeof mskIsPhoneMenuNavOnly === 'function' && mskIsPhoneMenuNavOnly()) return;
+		} catch (_) {}
 
 		const snaps = { left: null, right: null };
 
@@ -5864,19 +5876,26 @@ function mskMainDomBoot() {
 	}
 
 	// Paper curl on computer, tablet and phone.
-	/** Telefon portræt: ingen kant-træk — MENU må stadig bladre (paper-paint, ikke rå rotateY). */
+	/** Telefon (PT+LS): ingen kant-træk — MENU må stadig bladre (paper-paint, ikke rå rotateY). */
 	function mskIsPhoneMenuNavOnly() {
 		try {
 			const html = document.documentElement;
 			if (html.classList.contains('phone-portrait-zoom-stable')) return true;
 			if (html.classList.contains('msk-projects-phone-portrait')) return true;
+			if (html.classList.contains('msk-projects-phone-landscape')) return true;
+			if (html.classList.contains('msk-projects-phone-aspect-ls')) return true;
+			if (html.classList.contains('msk-projects-phone-aspect-pt')) return true;
+			const iw = Math.round(window.innerWidth || 0);
+			const ih = Math.round(window.innerHeight || 0);
+			/* Phone-bånd (inkl. LS ~932×430) — ellers prewarm’ede peel-iframes på landskab. */
+			if (iw > 0 && ih > 0 && Math.max(iw, ih) <= 1024 && Math.min(iw, ih) <= 640) return true;
 			if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) return true;
-			const w = Math.round(window.innerWidth || 0);
-			return w > 0 && w <= 640;
+			return iw > 0 && iw <= 640;
 		} catch (_) {
 			return false;
 		}
 	}
+	try { window.mskIsPhoneMenuNavOnly = mskIsPhoneMenuNavOnly; } catch (_) {}
 	/** Synlig burger: top-offset så peel-handle ikke dækker MENU. */
 	function mskNavMenuPeelCutTopPx() {
 		try {
@@ -6273,8 +6292,9 @@ function mskMainDomBoot() {
 				const fromKey = currentKey();
 				if (!fromKey) return;
 				const hops = hopsBetween(fromKey, toKey);
-				/* Ét led: lad eksisterende single-bladre køre */
-				if (hops.length <= 1) return;
+				/* Telefon: også ét led via leaf-chain (lazy iframe src) —
+				 * undgå projects-about 5× preview-iframe prewarm/boot. */
+				if (hops.length < 1) return;
 				try { e.preventDefault(); } catch (_) {}
 				try { e.stopImmediatePropagation(); } catch (_) {}
 				const finalHref = FINAL_HREF[toKey] || hrefAttr;
@@ -7822,11 +7842,13 @@ function mskMainDomBoot() {
 			requestAnimationFrame(tick);
 		}
 
-		// Prewarm the overlay and iframes so "Om mig (left)" is already loaded
-		// when the user clicks (prevents blank page at the seam).
+		// Prewarm overlay/iframes — ALDRIG på telefon (5× projects/about preview = load-storm).
+		// Desktop/tablet: keep seam warm. Phone MENU uses leaf-chain on demand.
 		try {
-			const pre = ensureOverlay();
-			wireFramesOnce(pre);
+			if (!(typeof mskIsPhoneMenuNavOnly === 'function' && mskIsPhoneMenuNavOnly())) {
+				const pre = ensureOverlay();
+				wireFramesOnce(pre);
+			}
 		} catch {}
 
 		function startFlipToAbout(targetHref) {
@@ -7882,7 +7904,8 @@ function mskMainDomBoot() {
 		document.addEventListener('click', (e) => {
 			const a = e.target && e.target.closest ? e.target.closest('a') : null;
 			if (!a) return;
-			/* Telefon: kant-træk er slået fra, men MENU skal stadig bladre. */
+			/* Telefon MENU: leaf-chain håndterer Om mig / Kontakt — ingen 5-iframe overlay her. */
+			if (typeof mskIsPhoneMenuNavOnly === 'function' && mskIsPhoneMenuNavOnly()) return;
 			const hrefAttr = (a.getAttribute('href') || '').trim();
 			const hrefLower = hrefAttr.toLowerCase();
 			if (!(hrefLower === 'about.html' || hrefLower.startsWith('about.html#') || hrefLower.startsWith('about.html?'))) return;
@@ -8529,6 +8552,8 @@ function mskMainDomBoot() {
 		document.addEventListener('click', (e) => {
 			const a = e.target && e.target.closest ? e.target.closest('a') : null;
 			if (!a) return;
+			/* Telefon: leaf-chain — skip 12-iframe double-flip. */
+			if (typeof mskIsPhoneMenuNavOnly === 'function' && mskIsPhoneMenuNavOnly()) return;
 			const hrefAttr = (a.getAttribute('href') || '').trim();
 			if (hrefAttr !== 'contact.html') return;
 			if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -19417,8 +19442,20 @@ function mskMainDomBoot() {
 		// Tablet med mus/trackpad (fx tastatur) skal have de samme animationer som computer.
 		function mskProjectsMindmapHoverVisualsEnabled() {
 			try {
+				const html = document.documentElement;
+				if (
+					html.classList.contains('msk-projects-phone-portrait') ||
+					html.classList.contains('msk-projects-phone-landscape') ||
+					html.classList.contains('msk-projects-phone-aspect-ls') ||
+					html.classList.contains('msk-projects-phone-aspect-pt')
+				) {
+					return false;
+				}
 				if (!window.matchMedia) return true;
 				if (!window.matchMedia('(hover: none)').matches) return true;
+				const iw = Math.round(window.innerWidth || 0);
+				const ih = Math.round(window.innerHeight || 0);
+				if (iw > 0 && ih > 0 && Math.max(iw, ih) <= 1024 && Math.min(iw, ih) <= 640) return false;
 				const phone = window.matchMedia('(max-width: 640px)').matches;
 				if (phone) return false;
 				return window.matchMedia('(any-hover: hover)').matches;
@@ -21035,7 +21072,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 01:46';
+			const stampText = 'update torsdag 3 dec - klokken 15:25';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

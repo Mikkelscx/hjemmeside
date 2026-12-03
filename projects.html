@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p866';
+      var vEarly = '20260924p867';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -155,7 +155,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p866';
+        var v = '20260924p867';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -206,7 +206,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p866';
+      var v = window.mskAssetV || '20260924p867';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -216,12 +216,42 @@
         var inPhoneBand = max <= 1024 && min <= 640;
         var portrait = !!(window.matchMedia && (window.matchMedia('(orientation: portrait)').matches || window.matchMedia('(max-aspect-ratio: 1/1)').matches)) || ih > iw + 16;
         var tabletPt = inTabletBand && portrait;
-        /* Desktop + tablet-LS: ingen lock-CSS. Phone: begge (rotation PT↔LS uden reload). */
-        if (tabletPt || inPhoneBand) {
+        var phonePt = inPhoneBand && portrait;
+        var phoneLs = inPhoneBand && !portrait;
+        /* Desktop + tablet-LS: ingen lock-CSS.
+         * Phone PT / tablet PT: load now. Phone LS: defer PT-lock CSS until rotation (p867). */
+        if (tabletPt || phonePt) {
           document.write('<link rel="stylesheet" href="projects-ipad-portrait-lock.css?v=' + v + '">');
         }
-        if (inPhoneBand) {
+        if (phonePt) {
           document.write('<link rel="stylesheet" href="projects-phone-portrait-lock.css?v=' + v + '">');
+        }
+        if (phoneLs) {
+          window.__mskDeferProjectsPortraitLockCss = true;
+          window.__mskLoadProjectsPortraitLockCss = function () {
+            try {
+              if (window.__mskProjectsPortraitLockCssLoaded) return;
+              window.__mskProjectsPortraitLockCssLoaded = true;
+              var mk = function (href) {
+                var l = document.createElement('link');
+                l.rel = 'stylesheet';
+                l.href = href;
+                (document.head || document.documentElement).appendChild(l);
+              };
+              mk('projects-ipad-portrait-lock.css?v=' + v);
+              mk('projects-phone-portrait-lock.css?v=' + v);
+            } catch (eLoad) {}
+          };
+          window.addEventListener('orientationchange', function () {
+            try { window.__mskLoadProjectsPortraitLockCss(); } catch (e1) {}
+          }, true);
+          try {
+            if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+              window.screen.orientation.addEventListener('change', function () {
+                try { window.__mskLoadProjectsPortraitLockCss(); } catch (e2) {}
+              });
+            }
+          } catch (eSo) {}
         }
       } catch (eLockCss) {
         document.write('<link rel="stylesheet" href="projects-ipad-portrait-lock.css?v=' + v + '">');
@@ -516,7 +546,7 @@
     </script>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p866';
+      var v = window.mskAssetV || '20260924p867';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -840,7 +870,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p866" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p867" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -1060,7 +1090,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p866';
+      var v = window.mskAssetV || '20260924p867';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -1070,8 +1100,31 @@
         var inPhoneBand = max <= 1024 && min <= 640;
         var portrait = !!(window.matchMedia && (window.matchMedia('(orientation: portrait)').matches || window.matchMedia('(max-aspect-ratio: 1/1)').matches)) || ih > iw + 16;
         var tabletPt = inTabletBand && portrait;
-        if (tabletPt || inPhoneBand) {
+        var phonePt = inPhoneBand && portrait;
+        /* Phone LS: defer portrait-lock.js until PT rotation — not needed for approved LS. */
+        if (tabletPt || phonePt) {
           document.write('<script src="projects-ipad-portrait-lock.js?v=' + v + '"><\/script>');
+        } else if (inPhoneBand) {
+          window.__mskLoadProjectsIpadPortraitLockJs = function () {
+            try {
+              if (window.__mskProjectsIpadPortraitLockJsLoaded) return;
+              window.__mskProjectsIpadPortraitLockJsLoaded = true;
+              try { if (typeof window.__mskLoadProjectsPortraitLockCss === 'function') window.__mskLoadProjectsPortraitLockCss(); } catch (eCss) {}
+              var s = document.createElement('script');
+              s.src = 'projects-ipad-portrait-lock.js?v=' + v;
+              (document.body || document.documentElement).appendChild(s);
+            } catch (eLoad) {}
+          };
+          window.addEventListener('orientationchange', function () {
+            try { window.__mskLoadProjectsIpadPortraitLockJs(); } catch (e1) {}
+          }, true);
+          try {
+            if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+              window.screen.orientation.addEventListener('change', function () {
+                try { window.__mskLoadProjectsIpadPortraitLockJs(); } catch (e2) {}
+              });
+            }
+          } catch (eSo) {}
         }
       } catch (eLockJs) {
         document.write('<script src="projects-ipad-portrait-lock.js?v=' + v + '"><\/script>');
@@ -1079,8 +1132,33 @@
     })();
     </script>
     <script>
+    /* p867: strip desktop-only D&AD badge assets on phone — LS uses inline badge; PT has no desktop badge. */
+    (function mskPhoneStripDesktopDandD() {
+      try {
+        var iw = window.innerWidth || 1;
+        var ih = window.innerHeight || 1;
+        if (!(Math.max(iw, ih) <= 1024 && Math.min(iw, ih) <= 640)) return;
+        function strip() {
+          try {
+            document.querySelectorAll('.dandd-badge:not(.dandd-badge--inline)').forEach(function (badge) {
+              try {
+                badge.querySelectorAll('img').forEach(function (img) {
+                  try { img.removeAttribute('src'); img.removeAttribute('srcset'); } catch (eImg) {}
+                });
+                badge.setAttribute('hidden', '');
+                badge.style.display = 'none';
+              } catch (eB) {}
+            });
+          } catch (e) {}
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', strip);
+        else strip();
+      } catch (e0) {}
+    })();
+    </script>
+    <script>
     (function () {
-        var v = window.mskAssetV || '20260924p866';
+        var v = window.mskAssetV || '20260924p867';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
