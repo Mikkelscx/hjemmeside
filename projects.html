@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p863';
+      var vEarly = '20260924p864';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -155,7 +155,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p863';
+        var v = '20260924p864';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -210,7 +210,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p863';
+      var v = window.mskAssetV || '20260924p864';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -266,18 +266,26 @@
       pointer-events: auto !important;
     }
     /*
-     * p863 NUCLEAR CSS orientation gates (Safari):
-     * Even if JS lags one frame, media mismatch / missing ready markers keep mindmap blank.
-     * MENU/paper stay visible. Desktop/tablet untouched.
+     * p864 NUCLEAR CSS orientation gates (Safari):
+     * Even if JS lags / SoftApproved wrongly / styles.css portrait opacity:1 —
+     * mindmap stays blank until ls-ready + full composition. MENU/paper OK.
      */
     /* LANDSCAPE phone: hide unless approved LS (landscape + ls-ready, not pending).
      * Beat styles.css portrait opacity:1 while phone-portrait class still lingers. */
-    @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
+    @media (max-height: 600px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
+           (orientation: landscape) and (max-height: 600px) and (max-width: 1024px),
+           (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
            (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
       body.projects-page.sketchbook-theme .brainstorm-container,
       body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
       html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait *,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .brain,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait .project-node,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait a.project-node,
+      html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container .msk-portrait-ring-overlay,
       html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
       html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
@@ -294,6 +302,7 @@
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
+        content-visibility: hidden !important;
       }
       body.projects-page.sketchbook-theme .navbar,
       body.projects-page.sketchbook-theme .nav-toggle,
@@ -520,7 +529,7 @@
     </script>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p863';
+      var v = window.mskAssetV || '20260924p864';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -844,7 +853,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p863" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p864" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -1064,7 +1073,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p863';
+      var v = window.mskAssetV || '20260924p864';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -1084,7 +1093,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p863';
+        var v = window.mskAssetV || '20260924p864';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
