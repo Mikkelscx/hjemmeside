@@ -21258,7 +21258,8 @@ html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstor
     filter: contrast(1.1) !important;
     width: 178px !important;
     max-width: none !important;
-    transform: translateY(0) scale(1.14) !important;
+    /* Lidt ned så titel ikke klipper oval-top på Safari (fitY < DevTools) */
+    transform: translateY(5px) scale(1.14) !important;
     transform-origin: center center !important;
 }
 /* Phone LS: NATURLI’ — større tekst i ovalen */
@@ -21390,6 +21391,8 @@ html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstor
     gap: 0 !important;
     max-width: min(96%, 180px) !important;
     width: max-content !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
 }
 html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container .project-node[href*="repop"] .kravling-nomineret-badge--inline .kravling-line1,
 html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container a.project-node[href*="repop"] .kravling-nomineret-badge--inline .kravling-line1 {
@@ -21399,6 +21402,8 @@ html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstor
     text-shadow: none !important;
     line-height: 1 !important;
     margin: 0 !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
 }
 html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container .project-node[href*="repop"] .kravling-nomineret-badge--inline .kravling-line2,
 html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container a.project-node[href*="repop"] .kravling-nomineret-badge--inline .kravling-line2 {
@@ -21408,6 +21413,8 @@ html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstor
     text-shadow: none !important;
     line-height: 1 !important;
     margin: -2px 0 0 !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
 }
 html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container .project-node[href*="repop"] .kravling-nomineret-badge--inline .kravling-line3,
 html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container a.project-node[href*="repop"] .kravling-nomineret-badge--inline .kravling-line3 {
@@ -21417,6 +21424,8 @@ html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstor
     text-shadow: none !important;
     line-height: 1 !important;
     margin: -2px 0 0 !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
 }
 
 /* Phone LS: skjul fritstående D&AD + connector — badge bor i TWISTER */

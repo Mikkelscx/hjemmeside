@@ -18497,13 +18497,28 @@ function mskMainDomBoot() {
 						const bottom = Math.max(repTitleRect.bottom, repBadgeRect.bottom);
 						unionW = Math.max(1, right - left);
 						unionH = Math.max(1, bottom - top);
+						/* Phone LS: screen→local (fitX/fitY) så oval matcher 14 Pro Max ref på rigtig Safari */
+						if (mskIsProjectsPhoneLandscapeViewport()) {
+							const loc = mskPhoneLsClientSizeToLocal(unionW, unionH);
+							unionW = loc.w;
+							unionH = loc.h;
+						}
 						const unionCenter = svgCenterFromRect(
 							currentSvg,
-							{ left, top, width: unionW, height: unionH },
+							{
+								left,
+								top,
+								width: Math.max(1, right - left),
+								height: Math.max(1, bottom - top),
+							},
 							containerRect
 						);
 						repCenterX = unionCenter.x;
 						repCenterY = unionCenter.y;
+					} else if (mskIsProjectsPhoneLandscapeViewport()) {
+						const loc = mskPhoneLsClientSizeToLocal(unionW, unionH);
+						unionW = loc.w;
+						unionH = loc.h;
 					}
 				} catch {}
 				if (ipadLandscapeRings) {
@@ -18542,8 +18557,8 @@ function mskMainDomBoot() {
 						padYPortrait = repBadgeRect ? 46 : 40;
 					}
 				} catch {}
-				const padX = s(padXPx) * assetS;
-				const padY =
+				let padX = s(padXPx) * assetS;
+				let padY =
 					s(
 						ipadLandscapeRings
 							? padYPortrait
@@ -18551,6 +18566,11 @@ function mskMainDomBoot() {
 								? 96
 								: padYPortrait
 					) * assetS;
+				/* Phone LS: ekstra luft så titel ikke skærer oval-top (Safari fitY < DevTools) */
+				if (mskIsProjectsPhoneLandscapeViewport()) {
+					padX = s(72) * assetS;
+					padY = s(118) * assetS;
+				}
 				let w = Math.max(baseW, unionW + padX);
 				let h = Math.max(baseH, unionH + padY);
 				/* Kort mobil-landskab (fx iPhone XR 896×414): landscapeMindmap er true selv om w>640 — isProjectsPhoneLandscape() var false → ingen skalering */
@@ -18589,7 +18609,7 @@ function mskMainDomBoot() {
 				}
 				[w, h] = shrinkPhoneRing(w, h);
 
-				/* Phone LS: vokse kun nedad — plads til større Kravling; topkant uændret */
+				/* Phone LS: vokse kun nedad — plads til Kravling; top-luft kommer fra client→local + padY */
 				let repGrowDownPx = 0;
 				if (mskIsProjectsPhoneLandscapeViewport()) {
 					repGrowDownPx = Math.round(h * 0.1);
@@ -21167,7 +21187,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 17:20';
+			const stampText = 'update fredag 4 dec - klokken 00:50';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

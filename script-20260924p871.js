@@ -2238,6 +2238,27 @@ function mskProjectsPhoneOrientArmHealthPoll() {
 					mskProjectsPhoneOrientArmWatchdog();
 					return;
 				}
+				/*
+				 * p870: efter pt/ls-ready — kun hard mode-mismatch må hide igen.
+				 * (painted kan midlertidigt mangle mens Relayout kører; papir-flap ≠ blink.)
+				 */
+				if (
+					!root.classList.contains('msk-projects-phone-orient-pending') &&
+					(root.classList.contains('msk-projects-phone-pt-ready') ||
+						root.classList.contains('msk-projects-phone-ls-ready'))
+				) {
+					let hardMismatch = false;
+					try {
+						const deviceP = mskDeviceOrientationIsPortrait();
+						hardMismatch =
+							(deviceP === false && root.classList.contains('msk-projects-phone-portrait')) ||
+							(deviceP === true && root.classList.contains('msk-projects-phone-landscape'));
+					} catch (_) {}
+					if (!hardMismatch) {
+						mskPhoneOrientHealthBrokenTries = 0;
+						return;
+					}
+				}
 				let broken = false;
 				try {
 					broken =
@@ -2346,6 +2367,13 @@ function mskProjectsPhoneOrientSoftApprovedReady() {
 			const rawIh = Math.round(window.innerHeight || 0);
 			const tallRef = Math.max(ih, rawIh);
 			if (ch > 40 && ch < Math.min(tallRef * 0.38, 480)) return false;
+			/* p870: kræv ring-overlays — ellers soft-reveal uden final cirkler → hop. */
+			try {
+				const rings = c.querySelectorAll('.msk-portrait-ring-overlay.hand-drawn-frame');
+				if (rings.length < 6) return false;
+			} catch (_) {
+				return false;
+			}
 			return true;
 		}
 		if (wantLandscape) {
@@ -2402,6 +2430,27 @@ function mskProjectsPhoneOrientArmWatchdog() {
 				const root = document.documentElement;
 				/* p861: også reparér broken afsløret state (ikke kun pending). */
 				if (!root.classList.contains('msk-projects-phone-orient-pending')) {
+					/*
+					 * p870: efter pt/ls-ready — kun hard mode-mismatch (ellers papir-flap blink).
+					 */
+					if (
+						root.classList.contains('msk-projects-phone-pt-ready') ||
+						root.classList.contains('msk-projects-phone-ls-ready')
+					) {
+						let hardMismatch = false;
+						try {
+							const deviceP = mskDeviceOrientationIsPortrait();
+							hardMismatch =
+								(deviceP === false && root.classList.contains('msk-projects-phone-portrait')) ||
+								(deviceP === true && root.classList.contains('msk-projects-phone-landscape'));
+						} catch (_) {}
+						if (!hardMismatch) {
+							window.clearInterval(mskPhoneOrientWatchdogTimer);
+							mskPhoneOrientWatchdogTimer = 0;
+							mskPhoneOrientPendingSince = 0;
+							return;
+						}
+					}
 					let broken = false;
 					try {
 						broken =
@@ -2957,6 +3006,9 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 							'image.dynamic-mindmap-line, .dynamic-mindmap-line, .msk-portrait-ring-overlay, image.hand-drawn-frame'
 						).length
 					: 0;
+				const rings = c
+					? c.querySelectorAll('.msk-portrait-ring-overlay.hand-drawn-frame').length
+					: 0;
 				ok = !!(
 					root.classList.contains('msk-projects-phone-portrait') &&
 					!root.classList.contains('msk-projects-phone-landscape') &&
@@ -2965,6 +3017,7 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 					c.classList.contains('projects-mindmap--portrait') &&
 					positioned >= 6 &&
 					dyn >= 4 &&
+					rings >= 6 &&
 					mskProjectsPhoneOrientLinesMatchNodes()
 				);
 			}
@@ -3721,7 +3774,13 @@ function mskProjectsMindmapRelayoutAfterTabletOrientation(force) {
 				'msk-projects-phone-portrait-no-scroll',
 				'phone-portrait-zoom-stable'
 			);
-			root.classList.remove('msk-projects-mindmap-painted');
+			/* p870: strip painted kun mens pending — ikke efter pt-ready (cold-load blink). */
+			if (
+				root.classList.contains('msk-projects-phone-orient-pending') ||
+				!root.classList.contains('msk-projects-phone-pt-ready')
+			) {
+				root.classList.remove('msk-projects-mindmap-painted');
+			}
 			try {
 				if (typeof mskApplyPhonePortraitProfileDocument === 'function') {
 					mskApplyPhonePortraitProfileDocument();
@@ -18438,13 +18497,28 @@ function mskMainDomBoot() {
 						const bottom = Math.max(repTitleRect.bottom, repBadgeRect.bottom);
 						unionW = Math.max(1, right - left);
 						unionH = Math.max(1, bottom - top);
+						/* Phone LS: screen→local (fitX/fitY) så oval matcher 14 Pro Max ref på rigtig Safari */
+						if (mskIsProjectsPhoneLandscapeViewport()) {
+							const loc = mskPhoneLsClientSizeToLocal(unionW, unionH);
+							unionW = loc.w;
+							unionH = loc.h;
+						}
 						const unionCenter = svgCenterFromRect(
 							currentSvg,
-							{ left, top, width: unionW, height: unionH },
+							{
+								left,
+								top,
+								width: Math.max(1, right - left),
+								height: Math.max(1, bottom - top),
+							},
 							containerRect
 						);
 						repCenterX = unionCenter.x;
 						repCenterY = unionCenter.y;
+					} else if (mskIsProjectsPhoneLandscapeViewport()) {
+						const loc = mskPhoneLsClientSizeToLocal(unionW, unionH);
+						unionW = loc.w;
+						unionH = loc.h;
 					}
 				} catch {}
 				if (ipadLandscapeRings) {
@@ -18483,8 +18557,8 @@ function mskMainDomBoot() {
 						padYPortrait = repBadgeRect ? 46 : 40;
 					}
 				} catch {}
-				const padX = s(padXPx) * assetS;
-				const padY =
+				let padX = s(padXPx) * assetS;
+				let padY =
 					s(
 						ipadLandscapeRings
 							? padYPortrait
@@ -18492,6 +18566,11 @@ function mskMainDomBoot() {
 								? 96
 								: padYPortrait
 					) * assetS;
+				/* Phone LS: ekstra luft så titel ikke skærer oval-top (Safari fitY < DevTools) */
+				if (mskIsProjectsPhoneLandscapeViewport()) {
+					padX = s(72) * assetS;
+					padY = s(118) * assetS;
+				}
 				let w = Math.max(baseW, unionW + padX);
 				let h = Math.max(baseH, unionH + padY);
 				/* Kort mobil-landskab (fx iPhone XR 896×414): landscapeMindmap er true selv om w>640 — isProjectsPhoneLandscape() var false → ingen skalering */
@@ -18530,7 +18609,7 @@ function mskMainDomBoot() {
 				}
 				[w, h] = shrinkPhoneRing(w, h);
 
-				/* Phone LS: vokse kun nedad — plads til større Kravling; topkant uændret */
+				/* Phone LS: vokse kun nedad — plads til Kravling; top-luft kommer fra client→local + padY */
 				let repGrowDownPx = 0;
 				if (mskIsProjectsPhoneLandscapeViewport()) {
 					repGrowDownPx = Math.round(h * 0.1);
@@ -21108,7 +21187,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 17:01';
+			const stampText = 'update fredag 4 dec - klokken 00:50';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
