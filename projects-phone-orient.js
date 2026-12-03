@@ -1,11 +1,12 @@
 /**
- * p862: sync phone orient boot (Projekter).
+ * p863: sync phone orient boot (Projekter).
  * Runs BEFORE deferred script.js so PT↔LS never depends on idle load for:
- *  - hide mindmap
- *  - swap approved mode classes (phone-portrait ↔ phone-landscape)
+ *  - hide mindmap FIRST (nuclear + synchronous)
+ *  - then swap approved mode classes (phone-portrait ↔ phone-landscape)
  *  - unlock frozen iOS no-scroll
  *  - kick main-script inject + settle forever until ReadyToReveal
  *
+ * CSS orientation gates keep mindmap blank even if JS lags one frame.
  * Reveal gates still live in script.js — this file never force-paints a design.
  */
 (function mskProjectsPhoneOrientSyncBoot(global) {
@@ -140,14 +141,15 @@
 				'msk-projects-phone-landscape',
 				'msk-projects-phone-ls-ref-canvas',
 				'msk-projects-phone-ls-ready',
-				'msk-projects-phone-aspect-ls'
+				'msk-projects-phone-aspect-ls',
+				'msk-projects-phone-pt-ready'
 			);
 			root.classList.add(
 				'msk-projects-phone-portrait',
 				'msk-projects-phone-aspect-pt',
 				'phone-portrait-zoom-stable'
 			);
-			/* no-scroll først efter reveal — ellers fryser iOS dims igen. */
+			/* no-scroll / pt-ready først efter reveal — ellers fryser iOS dims igen. */
 			root.classList.remove('msk-projects-phone-portrait-no-scroll');
 			if (c) {
 				c.classList.add('projects-mindmap--portrait');
@@ -178,7 +180,8 @@
 				'msk-projects-phone-portrait-no-scroll',
 				'phone-portrait-zoom-stable',
 				'msk-projects-phone-aspect-pt',
-				'msk-projects-phone-ls-ready'
+				'msk-projects-phone-ls-ready',
+				'msk-projects-phone-pt-ready'
 			);
 			root.classList.add('msk-projects-phone-landscape', 'msk-projects-phone-aspect-ls');
 			if (c) {
@@ -189,8 +192,13 @@
 
 	function hideMindmap() {
 		var root = document.documentElement;
+		/* Pending + strip ready FIRST — CSS gates blank before any mode paint. */
 		root.classList.add('msk-projects-phone-orient-pending', 'msk-mindmap-booting');
-		root.classList.remove('msk-projects-mindmap-painted', 'msk-projects-phone-ls-ready');
+		root.classList.remove(
+			'msk-projects-mindmap-painted',
+			'msk-projects-phone-ls-ready',
+			'msk-projects-phone-pt-ready'
+		);
 		try {
 			if (document.body) document.body.classList.remove('nav-open');
 		} catch (eNav) {}
@@ -198,7 +206,7 @@
 		if (c) {
 			stripHide(c);
 			try {
-				c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines').forEach(stripHide);
+				c.querySelectorAll('.brain, .project-node, a.project-node, .connecting-lines, .msk-portrait-ring-overlay').forEach(stripHide);
 			} catch (eNodes) {}
 		}
 		ensureChrome();
@@ -289,6 +297,8 @@
 				kickSettle(true);
 				return;
 			}
+			/* p863: hide BEFORE class swap — never paint new mode at opacity>0 for a frame. */
+			hideMindmap();
 			unlockViewportLite();
 			applyTargetModeClasses(!!wantPortrait);
 			hideMindmap();
