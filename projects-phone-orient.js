@@ -215,11 +215,23 @@
 	var lastKickAt = 0;
 	var kickTimer = 0;
 	var pendingSince = 0;
+	var kickCount = 0;
+	/* p866: hard cap — forever kick while pending thrashed Safari (“gentagne problemer”). */
+	var KICK_MAX = 24;
+	var KICK_MS = 320;
+
+	function stopKickLoop() {
+		if (kickTimer) {
+			try { global.clearInterval(kickTimer); } catch (eC) {}
+			kickTimer = 0;
+		}
+	}
 
 	function kickSettle(force) {
 		var now = Date.now();
 		if (!force && now - lastKickAt < 180) return;
 		lastKickAt = now;
+		kickCount += 1;
 		try {
 			if (typeof global.__mskInjectMainScript === 'function') global.__mskInjectMainScript();
 		} catch (eInj) {}
@@ -262,18 +274,23 @@
 				if (!phoneBand()) return;
 				var root = document.documentElement;
 				if (!root.classList.contains('msk-projects-phone-orient-pending')) {
-					global.clearInterval(kickTimer);
-					kickTimer = 0;
+					stopKickLoop();
 					pendingSince = 0;
+					kickCount = 0;
 					return;
 				}
 				if (!pendingSince) pendingSince = Date.now();
+				if (kickCount >= KICK_MAX || Date.now() - pendingSince > 8000) {
+					/* Stop thrash — leave pending (blank paper) rather than kill Safari. */
+					stopKickLoop();
+					ensureChrome();
+					return;
+				}
 				unlockViewportLite();
 				kickSettle(false);
-				/* Keep trying forever — blank paper OK, stuck forever not OK once dims land. */
 				ensureChrome();
 			} catch (eLoop) {}
-		}, 220);
+		}, KICK_MS);
 	}
 
 	var lastOrientAt = 0;
@@ -282,7 +299,24 @@
 			if (!phoneBand()) return;
 			if (document.body && !document.body.classList.contains('projects-page')) return;
 			var now = Date.now();
-			if (reason === 'ls-without-ready' && now - lastOrientAt < 280) return;
+			/* p866: script-load must not re-hide + re-arm forever — only soft-kick settle. */
+			if (reason === 'script-load') {
+				kickSettle(false);
+				armKickLoop();
+				return;
+			}
+			if (reason === 'ls-without-ready') {
+				/* Do not re-enter full hide cascade from resize spam. */
+				if (now - lastOrientAt < 900) return;
+				if (kickCount >= KICK_MAX) return;
+				lastOrientAt = now;
+				kickSettle(false);
+				armKickLoop();
+				return;
+			}
+			if (now - lastOrientAt < 280 && reason !== 'orientation' && reason !== 'aspect-flip' && reason !== 'boot-ls') {
+				return;
+			}
 			lastOrientAt = now;
 			var dP = devicePortrait();
 			var aspect = rawAspect();
@@ -293,6 +327,8 @@
 			if (!wantPortrait && !wantLandscape) {
 				/* Unknown — still hide to avoid forbidden intermediate. */
 				hideMindmap();
+				pendingSince = Date.now();
+				kickCount = 0;
 				armKickLoop();
 				kickSettle(true);
 				return;
@@ -303,6 +339,7 @@
 			applyTargetModeClasses(!!wantPortrait);
 			hideMindmap();
 			pendingSince = Date.now();
+			kickCount = 0;
 			armKickLoop();
 			kickSettle(true);
 		} catch (eOn) {}

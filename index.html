@@ -10,28 +10,24 @@
     <title>MSC - Mikkel's Portfolio</title>
     <script>
     (function () {
-        var v = '20260924p865';
+        var v = '20260924p866';
         try {
             var q = new URLSearchParams(location.search || '');
             if (!q.has('preview')) {
-            /* p859: one-shot ?v= only. NEVER _t. NEVER chase msk-v with location.replace
-             * (HTML↔msk-v / dual-Pages skew → Safari “gentagne problemer”). */
+            /* p866: NEVER location.replace for ?v=/_t — sessionStorage fail /
+             * Safari crash-recovery → infinite reload (“gentagne problemer”).
+             * Clean URL with history.replaceState only (no navigation). */
             var hadT = q.has('_t');
             if (hadT) q.delete('_t');
-            /* Drop legacy cache-busters that force unique URLs every load */
             if (q.has('msknet')) q.delete('msknet');
             var needV = q.get('v') !== v;
             if (needV) q.set('v', v);
             if (hadT || needV) {
                 var qs = q.toString();
                 var next = location.pathname + (qs ? ('?' + qs) : '') + (location.hash || '');
-                var guardKey = 'mskBootOnce:' + location.pathname;
-                var prev = '';
-                try { prev = sessionStorage.getItem(guardKey) || ''; } catch (eG) {}
-                if (prev !== next) {
-                    try { sessionStorage.setItem(guardKey, next); } catch (eS) {}
-                    location.replace(next);
-                    return;
+                var cur = location.pathname + (location.search || '') + (location.hash || '');
+                if (next !== cur) {
+                    try { history.replaceState(null, '', next); } catch (eH) {}
                 }
             }
             /* msk-v.txt: session hint only — no navigation */
@@ -146,7 +142,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p865" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p866" data-msk-nav-boot="1"></script>
 
     <!-- Frontpage: notebook cover -->
     <main class="home-notebook" role="main" aria-label="Forside">
@@ -224,7 +220,7 @@
     <script>
     (function mskDeferMainScript() {
       /* Efter første paint — undgå 782KB parse der blokerer LCP på forsiden */
-      var v = window.mskAssetV || '20260924p865';
+      var v = window.mskAssetV || '20260924p866';
       var started = false;
       function inject() {
         if (started) return;

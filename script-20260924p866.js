@@ -1064,10 +1064,13 @@ function mskApplyProjectsPortraitPhoneCanvasStyles() {
 		container.classList.add('projects-mindmap--phone-canvas');
 		container.setAttribute('data-msk-portrait-canvas', '1');
 		container.style.setProperty('display', 'block', 'important');
-		if (!root.classList.contains('msk-projects-phone-orient-pending')) {
-			container.style.setProperty('visibility', 'visible', 'important');
-			container.style.setProperty('opacity', '1', 'important');
-		} else {
+		/* p863: CSS orientation/ready gates own visibility — inline opacity:1 beats FOUC hide. */
+		try {
+			container.style.removeProperty('opacity');
+			container.style.removeProperty('visibility');
+			container.style.removeProperty('pointer-events');
+		} catch (_) {}
+		if (root.classList.contains('msk-projects-phone-orient-pending')) {
 			container.style.setProperty('visibility', 'hidden', 'important');
 			container.style.setProperty('opacity', '0', 'important');
 			container.style.setProperty('pointer-events', 'none', 'important');
@@ -1492,7 +1495,7 @@ function mskApplyProjectsIpadLandscapeDocumentMode() {
 				mskPhoneOrientFlipAtMs = Date.now();
 			} catch (_) {}
 			try {
-				root.classList.remove('msk-projects-phone-ls-ready');
+				root.classList.remove('msk-projects-phone-ls-ready', 'msk-projects-phone-pt-ready');
 			} catch (_) {}
 			try {
 				mskProjectsPhoneOrientHidePending();
@@ -2204,6 +2207,10 @@ function mskProjectsPhoneSyncAspectClass() {
 		} else if (deviceP === true || ih > iw + 8) {
 			root.classList.add('msk-projects-phone-aspect-pt');
 			root.classList.remove('msk-projects-phone-aspect-ls', 'msk-projects-phone-ls-ready');
+			/* Mid-flip: drop pt-ready so CSS portrait gate stays blank until RevealIfReady. */
+			if (root.classList.contains('msk-projects-phone-orient-pending')) {
+				root.classList.remove('msk-projects-phone-pt-ready');
+			}
 		}
 	} catch (_) {}
 }
@@ -2212,6 +2219,7 @@ function mskProjectsPhoneSyncAspectClass() {
 let mskPhoneOrientPendingSince = 0;
 let mskPhoneOrientWatchdogTimer = 0;
 let mskPhoneOrientHealthTimer = 0;
+let mskPhoneOrientHealthBrokenTries = 0;
 function mskProjectsPhoneOrientArmHealthPoll() {
 	try {
 		if (mskPhoneOrientHealthTimer) return;
@@ -2235,7 +2243,13 @@ function mskProjectsPhoneOrientArmHealthPoll() {
 					broken =
 						typeof mskProjectsPhoneOrientIsBroken === 'function' && mskProjectsPhoneOrientIsBroken();
 				} catch (_) {}
-				if (!broken) return;
+				if (!broken) {
+					mskPhoneOrientHealthBrokenTries = 0;
+					return;
+				}
+				/* p866: cap broken-retry thrash — never infinite hide/relayout loops. */
+				if (mskPhoneOrientHealthBrokenTries >= 12) return;
+				mskPhoneOrientHealthBrokenTries += 1;
 				/* Visible broken design (REPOP-bånd / squashed LS) — skjul + settle igen. */
 				mskPhoneOrientLayoutFrozen = false;
 				mskProjectsPhoneOrientHidePending();
@@ -2243,7 +2257,7 @@ function mskProjectsPhoneOrientArmHealthPoll() {
 					mskProjectsScheduleOrientationRelayout();
 				}
 			} catch (_) {}
-		}, 280);
+		}, 400);
 	} catch (_) {}
 }
 try {
@@ -2476,12 +2490,17 @@ function mskProjectsPhoneOrientForceRevealSoftApproved() {
 			try {
 				if (mskDeviceOrientationIsPortrait() === false || root.classList.contains('msk-projects-phone-landscape')) {
 					root.classList.add('msk-projects-phone-ls-ready');
+					root.classList.remove('msk-projects-phone-pt-ready');
 				} else {
 					root.classList.remove('msk-projects-phone-ls-ready');
+					root.classList.add('msk-projects-phone-pt-ready');
 				}
 			} catch (_) {
 				if (root.classList.contains('msk-projects-phone-landscape')) {
 					root.classList.add('msk-projects-phone-ls-ready');
+					root.classList.remove('msk-projects-phone-pt-ready');
+				} else {
+					root.classList.add('msk-projects-phone-pt-ready');
 				}
 			}
 			root.dataset.mskMindmapRevealed = '1';
@@ -2521,7 +2540,11 @@ function mskProjectsPhoneOrientHidePending() {
 		}
 		const wasPending = root.classList.contains('msk-projects-phone-orient-pending');
 		root.classList.add('msk-projects-phone-orient-pending');
-		root.classList.remove('msk-projects-mindmap-painted', 'msk-projects-phone-ls-ready');
+		root.classList.remove(
+			'msk-projects-mindmap-painted',
+			'msk-projects-phone-ls-ready',
+			'msk-projects-phone-pt-ready'
+		);
 		root.classList.add('msk-mindmap-booting');
 		if (!wasPending || !mskPhoneOrientPendingSince) {
 			mskPhoneOrientPendingSince = Date.now();
@@ -3024,21 +3047,24 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 		} catch (_) {}
 		root.classList.remove('msk-projects-phone-orient-pending', 'msk-mindmap-booting');
 		root.classList.add('msk-projects-mindmap-painted');
-		/* Phone LS: kun denne klasse må vise mindmap i short-landscape CSS-gate. */
+		/* Phone LS/PT: ready-marker gates CSS — never show without matching approved mode. */
 		try {
 			const flagsR = mskProjectsPhoneOrientWantFlags();
 			if (flagsR.wantLandscape || root.classList.contains('msk-projects-phone-landscape')) {
 				root.classList.add('msk-projects-phone-ls-ready');
-				root.classList.remove('msk-projects-phone-portrait-no-scroll');
+				root.classList.remove('msk-projects-phone-portrait-no-scroll', 'msk-projects-phone-pt-ready');
 			} else {
 				root.classList.remove('msk-projects-phone-ls-ready');
 				if (flagsR.wantPortrait || root.classList.contains('msk-projects-phone-portrait')) {
-					root.classList.add('msk-projects-phone-portrait-no-scroll');
+					root.classList.add('msk-projects-phone-pt-ready', 'msk-projects-phone-portrait-no-scroll');
 				}
 			}
 		} catch (_) {
 			if (root.classList.contains('msk-projects-phone-landscape')) {
 				root.classList.add('msk-projects-phone-ls-ready');
+				root.classList.remove('msk-projects-phone-pt-ready');
+			} else if (root.classList.contains('msk-projects-phone-portrait')) {
+				root.classList.add('msk-projects-phone-pt-ready');
 			}
 		}
 		root.dataset.mskMindmapRevealed = '1';
@@ -3915,7 +3941,10 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 					mskPhoneOrientFlipAtMs = Date.now();
 				} catch (_) {}
 				try {
-					document.documentElement.classList.remove('msk-projects-phone-ls-ready');
+					document.documentElement.classList.remove(
+						'msk-projects-phone-ls-ready',
+						'msk-projects-phone-pt-ready'
+					);
 				} catch (_) {}
 				try {
 					mskProjectsPhoneOrientHidePending();
@@ -3950,7 +3979,10 @@ function mskClearTwisterIpadLandscapeTitleNudge() {
 			mskPhoneOrientFlipAtMs = Date.now();
 		} catch (_) {}
 		try {
-			document.documentElement.classList.remove('msk-projects-phone-ls-ready');
+			document.documentElement.classList.remove(
+				'msk-projects-phone-ls-ready',
+				'msk-projects-phone-pt-ready'
+			);
 		} catch (_) {}
 		try {
 			if (typeof window.mskProjectsPhoneOrientEarlyHide === 'function') {
@@ -21010,7 +21042,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 01:14';
+			const stampText = 'update torsdag 3 dec - klokken 01:54';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

@@ -10,10 +10,11 @@
     <script>
     /* GitHub Pages cacher HTML — tving frisk URL så logo-fix ikke hænger. */
     (function () {
-        var v = '20260924p865';
+        var v = '20260924p866';
         try {
             var q = new URLSearchParams(location.search || '');
             {
+                /* p866: no location.replace — replaceState only */
                 var hadT = q.has('_t');
                 if (hadT) q.delete('_t');
                 if (q.has('msknet')) q.delete('msknet');
@@ -22,13 +23,9 @@
                 if (hadT || needV) {
                     var qs = q.toString();
                     var next = location.pathname + (qs ? ('?' + qs) : '') + (location.hash || '');
-                    var guardKey = 'mskBootOnce:' + location.pathname;
-                    var prev = '';
-                    try { prev = sessionStorage.getItem(guardKey) || ''; } catch (eG) {}
-                    if (prev !== next) {
-                        try { sessionStorage.setItem(guardKey, next); } catch (eS) {}
-                        location.replace(next);
-                        return;
+                    var cur = location.pathname + (location.search || '') + (location.hash || '');
+                    if (next !== cur) {
+                        try { history.replaceState(null, '', next); } catch (eH) {}
                     }
                 }
             }
@@ -765,7 +762,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p865" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p866" data-msk-nav-boot="1"></script>
 
         <!-- Page Content -->
     <div class="unge-mod-uv-content">
@@ -931,7 +928,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p865';
+        var v = window.mskAssetV || '20260924p866';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||

@@ -10871,9 +10871,10 @@ html.msk-projects-phone-portrait {
 
     /*
      * Telefon portræt: fuld viewport (som iPad) — elementer skaleres via --pLabelMul + --projectsBrainSize.
+     * p863: kræv pt-ready — ellers flash’er midlertidig PT-klasse før settle.
      */
-    html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait {
+    html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait {
         --projectsSx: 1 !important;
         --projectsSy: 1 !important;
         --projectsBrainSize: clamp(68px, calc(121px * (100vw / 390 * 0.52 + 100dvh / 844 * 0.48)), 178px) !important;
@@ -12499,6 +12500,8 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
      * Telefon rotation: skjul mindmap indtil portrait/LS layout er klar.
      * Ellers flash’er det squashed LS-bånd (~430px) i portræt (video).
      * Papirlinjer på body::before / paper-layer forbliver synlige.
+     * p863: opacity:1 kun med ready-marker + matching orientation — aldrig mens JS-lag
+     * lader phone-portrait hænge i landscape (slog FOUC-gate via højere specificity).
      */
     html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container,
     html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container * {
@@ -12506,21 +12509,77 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         visibility: hidden !important;
         pointer-events: none !important;
     }
-    html.msk-projects-phone-portrait-no-scroll:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait {
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        z-index: 3 !important;
+    /* Landscape phone: nuclear hide unless approved LS — beats lingering portrait rules. */
+    @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
+           (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
+        html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container *,
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container .brain,
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
+        html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
+        html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
+        html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
+        html.msk-projects-phone-pt-ready body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-pt-ready body.projects-page.sketchbook-theme .brainstorm-container *,
+        html:not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container,
+        html:not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container *,
+        html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
+        html.msk-projects-phone-landscape.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-landscape.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container * {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
     }
-    html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container {
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
+    /* Portrait phone: nuclear hide unless approved PT. */
+    @media (max-width: 640px) and (orientation: portrait),
+           (max-width: 640px) and (max-aspect-ratio: 1/1) {
+        html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container *,
+        html.msk-projects-phone-ls-ready body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-ls-ref-canvas body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-portrait:not(.msk-projects-phone-pt-ready) body.projects-page.sketchbook-theme .brainstorm-container,
+        html.msk-projects-phone-portrait:not(.msk-projects-phone-pt-ready) body.projects-page.sketchbook-theme .brainstorm-container * {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
     }
-    html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .brain,
-    html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
-    html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
+    /* p863: PT show ONLY inside portrait media — never beat LS nuclear hide. */
+    @media (orientation: portrait), (max-aspect-ratio: 1/1) {
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait,
+        html.msk-projects-phone-portrait-no-scroll.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container.projects-mindmap--portrait {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            z-index: 3 !important;
+        }
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container .brain,
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container .project-node,
+        html.msk-projects-phone-portrait.msk-projects-phone-pt-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container a.project-node {
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+    }
+    /* LS show ONLY inside landscape / short-wide media. */
+    @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
+           (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
+        html.msk-projects-phone-landscape.msk-projects-phone-ls-ready:not(.msk-projects-phone-orient-pending):not(.msk-projects-phone-portrait) body.projects-page.sketchbook-theme .brainstorm-container {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+    }
     html.msk-projects-ipad-portrait body.projects-page.sketchbook-theme .brainstorm-container .brain,
     html.msk-projects-ipad-portrait body.projects-page.sketchbook-theme .brainstorm-container .project-node,
     html.msk-projects-ipad-portrait body.projects-page.sketchbook-theme .brainstorm-container a.project-node {

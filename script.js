@@ -2219,6 +2219,7 @@ function mskProjectsPhoneSyncAspectClass() {
 let mskPhoneOrientPendingSince = 0;
 let mskPhoneOrientWatchdogTimer = 0;
 let mskPhoneOrientHealthTimer = 0;
+let mskPhoneOrientHealthBrokenTries = 0;
 function mskProjectsPhoneOrientArmHealthPoll() {
 	try {
 		if (mskPhoneOrientHealthTimer) return;
@@ -2242,7 +2243,13 @@ function mskProjectsPhoneOrientArmHealthPoll() {
 					broken =
 						typeof mskProjectsPhoneOrientIsBroken === 'function' && mskProjectsPhoneOrientIsBroken();
 				} catch (_) {}
-				if (!broken) return;
+				if (!broken) {
+					mskPhoneOrientHealthBrokenTries = 0;
+					return;
+				}
+				/* p866: cap broken-retry thrash — never infinite hide/relayout loops. */
+				if (mskPhoneOrientHealthBrokenTries >= 12) return;
+				mskPhoneOrientHealthBrokenTries += 1;
 				/* Visible broken design (REPOP-bånd / squashed LS) — skjul + settle igen. */
 				mskPhoneOrientLayoutFrozen = false;
 				mskProjectsPhoneOrientHidePending();
@@ -2250,7 +2257,7 @@ function mskProjectsPhoneOrientArmHealthPoll() {
 					mskProjectsScheduleOrientationRelayout();
 				}
 			} catch (_) {}
-		}, 280);
+		}, 400);
 	} catch (_) {}
 }
 try {
@@ -21035,7 +21042,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 01:46';
+			const stampText = 'update torsdag 3 dec - klokken 01:54';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
