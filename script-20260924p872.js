@@ -6040,10 +6040,12 @@ function mskMainDomBoot() {
 		}
 		try { mskPhonePeelNavLock(true); } catch (_) {}
 		const fast = !!(flipEl && flipEl._mskPhoneMenuChainFast);
-		const dur = Math.max(fast ? 300 : 560, Math.min(1100, Number(ms) || (fast ? 380 : 820)));
+		/* MENU leaf-chain: ~1.8× slower than the old 300–400ms hops so peels stay readable. */
+		const dur = Math.max(560, Math.min(1400, Number(ms) || (fast ? 720 : 820)));
 		const dir = sign < 0 ? -1 : 1;
 		const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-		const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+		/* Slight ease-out bias: linger a bit longer mid/late so the curl is readable. */
+		const ease = (u) => 1 - Math.pow(1 - u, 2.35);
 		try {
 			const overlay = flipEl.closest(
 				'.projects-about-transition, .about-projects-transition, .about-contact-transition, .contact-about-transition, .about-biocv-transition, .msk-phone-leaf-chain'
@@ -6309,7 +6311,8 @@ function mskMainDomBoot() {
 			const flipEl = ov.querySelector('.msk-phone-leaf-chain__flip');
 			const frontFr = ov.querySelector('.msk-phone-leaf-chain__flip-front');
 			const underFr = ov.querySelector('.msk-phone-leaf-chain__under-frame');
-			const hopMs = hops.length >= 3 ? 340 : 400;
+			/* ~1.8× previous 340/400ms — multi-hop stays a touch snappier than single. */
+			const hopMs = hops.length >= 3 ? 620 : (hops.length === 2 ? 700 : 780);
 
 			const runHop = (idx) => {
 				if (idx >= hops.length) {
@@ -18497,13 +18500,28 @@ function mskMainDomBoot() {
 						const bottom = Math.max(repTitleRect.bottom, repBadgeRect.bottom);
 						unionW = Math.max(1, right - left);
 						unionH = Math.max(1, bottom - top);
+						/* Phone LS: screen→local (fitX/fitY) så oval matcher 14 Pro Max ref på rigtig Safari */
+						if (mskIsProjectsPhoneLandscapeViewport()) {
+							const loc = mskPhoneLsClientSizeToLocal(unionW, unionH);
+							unionW = loc.w;
+							unionH = loc.h;
+						}
 						const unionCenter = svgCenterFromRect(
 							currentSvg,
-							{ left, top, width: unionW, height: unionH },
+							{
+								left,
+								top,
+								width: Math.max(1, right - left),
+								height: Math.max(1, bottom - top),
+							},
 							containerRect
 						);
 						repCenterX = unionCenter.x;
 						repCenterY = unionCenter.y;
+					} else if (mskIsProjectsPhoneLandscapeViewport()) {
+						const loc = mskPhoneLsClientSizeToLocal(unionW, unionH);
+						unionW = loc.w;
+						unionH = loc.h;
 					}
 				} catch {}
 				if (ipadLandscapeRings) {
@@ -18542,8 +18560,8 @@ function mskMainDomBoot() {
 						padYPortrait = repBadgeRect ? 46 : 40;
 					}
 				} catch {}
-				const padX = s(padXPx) * assetS;
-				const padY =
+				let padX = s(padXPx) * assetS;
+				let padY =
 					s(
 						ipadLandscapeRings
 							? padYPortrait
@@ -18551,6 +18569,11 @@ function mskMainDomBoot() {
 								? 96
 								: padYPortrait
 					) * assetS;
+				/* Phone LS: ekstra luft så titel ikke skærer oval-top (Safari fitY < DevTools) */
+				if (mskIsProjectsPhoneLandscapeViewport()) {
+					padX = s(72) * assetS;
+					padY = s(118) * assetS;
+				}
 				let w = Math.max(baseW, unionW + padX);
 				let h = Math.max(baseH, unionH + padY);
 				/* Kort mobil-landskab (fx iPhone XR 896×414): landscapeMindmap er true selv om w>640 — isProjectsPhoneLandscape() var false → ingen skalering */
@@ -18589,7 +18612,7 @@ function mskMainDomBoot() {
 				}
 				[w, h] = shrinkPhoneRing(w, h);
 
-				/* Phone LS: vokse kun nedad — plads til større Kravling; topkant uændret */
+				/* Phone LS: vokse kun nedad — plads til Kravling; top-luft kommer fra client→local + padY */
 				let repGrowDownPx = 0;
 				if (mskIsProjectsPhoneLandscapeViewport()) {
 					repGrowDownPx = Math.round(h * 0.1);
@@ -21167,7 +21190,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update torsdag 3 dec - klokken 17:20';
+			const stampText = 'update fredag 4 dec - klokken 00:57';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');

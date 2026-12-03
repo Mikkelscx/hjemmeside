@@ -6040,10 +6040,12 @@ function mskMainDomBoot() {
 		}
 		try { mskPhonePeelNavLock(true); } catch (_) {}
 		const fast = !!(flipEl && flipEl._mskPhoneMenuChainFast);
-		const dur = Math.max(fast ? 300 : 560, Math.min(1100, Number(ms) || (fast ? 380 : 820)));
+		/* MENU leaf-chain: ~1.8× slower than the old 300–400ms hops so peels stay readable. */
+		const dur = Math.max(560, Math.min(1400, Number(ms) || (fast ? 720 : 820)));
 		const dir = sign < 0 ? -1 : 1;
 		const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-		const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+		/* Slight ease-out bias: linger a bit longer mid/late so the curl is readable. */
+		const ease = (u) => 1 - Math.pow(1 - u, 2.35);
 		try {
 			const overlay = flipEl.closest(
 				'.projects-about-transition, .about-projects-transition, .about-contact-transition, .contact-about-transition, .about-biocv-transition, .msk-phone-leaf-chain'
@@ -6309,7 +6311,8 @@ function mskMainDomBoot() {
 			const flipEl = ov.querySelector('.msk-phone-leaf-chain__flip');
 			const frontFr = ov.querySelector('.msk-phone-leaf-chain__flip-front');
 			const underFr = ov.querySelector('.msk-phone-leaf-chain__under-frame');
-			const hopMs = hops.length >= 3 ? 340 : 400;
+			/* ~1.8× previous 340/400ms — multi-hop stays a touch snappier than single. */
+			const hopMs = hops.length >= 3 ? 620 : (hops.length === 2 ? 700 : 780);
 
 			const runHop = (idx) => {
 				if (idx >= hops.length) {
@@ -21187,7 +21190,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update fredag 4 dec - klokken 00:50';
+			const stampText = 'update fredag 4 dec - klokken 00:57';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
