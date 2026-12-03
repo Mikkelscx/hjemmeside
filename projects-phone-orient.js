@@ -1,5 +1,5 @@
 /**
- * p864: sync phone orient boot (Projekter).
+ * p863: sync phone orient boot (Projekter).
  * Runs BEFORE deferred script.js so PT↔LS never depends on idle load for:
  *  - hide mindmap FIRST (nuclear + synchronous)
  *  - then swap approved mode classes (phone-portrait ↔ phone-landscape)
@@ -8,7 +8,6 @@
  *
  * CSS orientation gates keep mindmap blank even if JS lags one frame.
  * Reveal gates still live in script.js — this file never force-paints a design.
- * Forbidden REPOP+NATURLI band is never SoftApproved (script.js ForbiddenComposition).
  */
 (function mskProjectsPhoneOrientSyncBoot(global) {
 	'use strict';
@@ -81,7 +80,6 @@
 		el.style.setProperty('opacity', '0', 'important');
 		el.style.setProperty('visibility', 'hidden', 'important');
 		el.style.setProperty('pointer-events', 'none', 'important');
-		el.style.setProperty('content-visibility', 'hidden', 'important');
 	}
 
 	function ensureChrome() {
