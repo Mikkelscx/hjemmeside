@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p869';
+      var vEarly = '20260924p870';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -61,17 +61,20 @@
           'msk-projects-phone-landscape'
         );
         if (inPhoneBand && (portrait || ih > iw + 16)) {
+          /* p870: blank paper until JS positions+rings settle — never pt-ready on CSS fallback. */
           document.documentElement.classList.add(
             'msk-projects-phone-portrait',
-            'msk-projects-phone-portrait-no-scroll',
             'msk-projects-phone-aspect-pt',
-            'msk-projects-phone-pt-ready',
-            'msk-projects-mindmap-painted',
+            'msk-projects-phone-orient-pending',
+            'msk-mindmap-booting',
             'phone-portrait-zoom-stable'
           );
           document.documentElement.classList.remove(
             'msk-projects-phone-aspect-ls',
-            'msk-projects-phone-ls-ready'
+            'msk-projects-phone-ls-ready',
+            'msk-projects-phone-pt-ready',
+            'msk-projects-mindmap-painted',
+            'msk-projects-phone-portrait-no-scroll'
           );
           try {
             if (typeof mskBootPhonePortraitProfileVars === 'function') {
@@ -155,7 +158,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p869';
+        var v = '20260924p870';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -206,7 +209,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p869';
+      var v = window.mskAssetV || '20260924p870';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -282,6 +285,16 @@
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+    /* p870: ingen opacity/transform tween under phone boot (undgår blink ved reveal) */
+    html.msk-mindmap-booting.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-mindmap-booting.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
+    html.msk-mindmap-booting.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-mindmap-booting.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container * {
+      transition: none !important;
+      animation: none !important;
     }
     html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .navbar,
     html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .nav-toggle,
@@ -546,7 +559,7 @@
     </script>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p869';
+      var v = window.mskAssetV || '20260924p870';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -870,7 +883,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p869" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p870" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -1090,7 +1103,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p869';
+      var v = window.mskAssetV || '20260924p870';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -1158,7 +1171,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p869';
+        var v = window.mskAssetV || '20260924p870';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
@@ -1279,6 +1292,25 @@
         try {
           if (!document.body || !document.body.classList.contains('projects-page')) return;
           var html = document.documentElement;
+          /* p870: phone cold boot/retry må IKKE force-paint eller strippe painted
+           * efter RevealIfReady (gav hide↔show blink + cirkel-hop). */
+          var phoneReady =
+            html.classList.contains('msk-projects-phone-pt-ready') ||
+            html.classList.contains('msk-projects-phone-ls-ready');
+          var phoneMode =
+            html.classList.contains('msk-projects-phone-portrait') ||
+            html.classList.contains('msk-projects-phone-landscape') ||
+            html.classList.contains('msk-projects-phone-orient-pending');
+          if (phoneMode && (html.classList.contains('msk-projects-phone-orient-pending') || phoneReady)) {
+            if (reason === 'orientation' && html.classList.contains('msk-projects-phone-orient-pending')) {
+              try {
+                if (typeof window.mskProjectsScheduleOrientationRelayout === 'function') {
+                  window.mskProjectsScheduleOrientationRelayout();
+                }
+              } catch (eSched0) {}
+            }
+            return;
+          }
           /* Telefon rotation: ALDRIG force-paint her — kun ScheduleOrientationRelayout
            * (ellers sideværts portræt / kun REPOP+NATURLI mens pending ryddes). */
           if (html.classList.contains('msk-projects-phone-orient-pending') && reason === 'orientation') {

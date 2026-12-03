@@ -12528,6 +12528,14 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
+        transition: none !important;
+        animation: none !important;
+    }
+    /* p870: no opacity/left tween while phone mindmap boots */
+    html.msk-mindmap-booting.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
+    html.msk-mindmap-booting.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container * {
+        transition: none !important;
+        animation: none !important;
     }
     /* Landscape phone: nuclear hide unless approved LS — beats lingering portrait rules. */
     @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),

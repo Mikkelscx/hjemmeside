@@ -860,6 +860,16 @@ html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brai
 	opacity: 0 !important;
 	visibility: hidden !important;
 	pointer-events: none !important;
+	transition: none !important;
+	animation: none !important;
+}
+/* p870: kill line/ring opacity tween under phone boot (hand-drawn-frame 0.15s ellers blinker). */
+html.msk-mindmap-booting.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container .mindmap-line,
+html.msk-mindmap-booting.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container .hand-drawn-frame,
+html.msk-mindmap-booting.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container .mindmap-line,
+html.msk-mindmap-booting.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container .hand-drawn-frame {
+	transition: none !important;
+	animation: none !important;
 }
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .navbar,
 html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .nav-toggle,

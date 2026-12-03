@@ -244,6 +244,20 @@
 		} catch (eUn) {
 			unlockViewportLite();
 		}
+		/* p870: aldrig re-hide når approved ready allerede er sat (cold-load blink). */
+		try {
+			var rootKick = document.documentElement;
+			if (
+				!rootKick.classList.contains('msk-projects-phone-orient-pending') &&
+				(rootKick.classList.contains('msk-projects-phone-pt-ready') ||
+					rootKick.classList.contains('msk-projects-phone-ls-ready'))
+			) {
+				stopKickLoop();
+				pendingSince = 0;
+				kickCount = 0;
+				return;
+			}
+		} catch (eReady) {}
 		try {
 			if (typeof global.mskProjectsPhoneOrientHidePending === 'function') {
 				global.mskProjectsPhoneOrientHidePending();
