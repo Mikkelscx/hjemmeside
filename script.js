@@ -17017,20 +17017,23 @@ function mskMainDomBoot() {
 							}
 						}
 					} catch (_) {}
-					/* Telefon: Twister→Brainfarts — tipPad + clear (p805: 4/−22 Y−10; p806: 3/−28). */
+					/*
+					 * Telefon PT: Twister→Brainfarts — ankre på RING-overlay (ikke node-bbox).
+					 * D&AD/trekant gør node-gap for kort på Safari (p805–p806). p872: ring + blød clear.
+					 */
 					try {
 						if (phoneLinesOnly) {
-							/* Negativ clear: webp-fade → synlig tip lige udenfor chalk. */
-							const clear = -phoneOuterClearY(28);
-							const tipPad = phoneOuterClearY(3);
-							const nudgeUp = phoneOuterClearY(10);
-							const ta = pt(twiRect, 'bottom');
-							const tb = pt(brfRect, 'top');
-							a = { x: ta.x, y: ta.y - tipPad - nudgeUp };
-							b = { x: tb.x, y: tb.y + tipPad - nudgeUp };
+							const clear = -phoneOuterClearY(10);
+							const tipPad = phoneOuterClearY(6);
+							const twR = phoneRingRectFor('twister', twiRect);
+							const bfR = phoneRingRectFor('brainfarts', brfRect);
+							const ta = pt(twR, 'bottom');
+							const tb = pt(bfR, 'top');
+							a = { x: ta.x, y: ta.y - tipPad };
+							b = { x: ta.x, y: tb.y + tipPad };
 							if (!(b.y > a.y + phoneOuterClearY(20))) {
-								a.y = ta.y - nudgeUp;
-								b.y = tb.y - nudgeUp;
+								a.y = ta.y;
+								b.y = tb.y;
 							}
 							twBrfGapA = tipPad + clear;
 							twBrfGapB = tipPad + clear;
@@ -18003,12 +18006,28 @@ function mskMainDomBoot() {
 				
 				// Start from outside the brain (add gap from brain center)
 				const brainRadius = Math.min(brainRect.width, brainRect.height) / 2;
-				const brainGapDistance = brainRadius * 0.45; // Start closer to brain (longer line)
 				const deltaX = nodeX - centerX;
 				const deltaY = nodeY - centerY;
 				const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) || 1;
-				const brainStartX = centerX + (deltaX / distance) * brainGapDistance;
-				const brainStartY = centerY + (deltaY / distance) * brainGapDistance - 30; // Move line up by 30px
+				const phoneLsTwister = mskIsProjectsPhoneLandscapeViewport();
+				/*
+				 * Phone LS (p872): tip tættere på hjerne-centrum + mindre Y-lift, så stregen
+				 * pege mere ned i pink (ikke græsse venstre underkant). Desktop/tablet urørt.
+				 */
+				let brainGapDistance = brainRadius * 0.45;
+				let brainYLift = 30;
+				let endYLift = 30;
+				if (phoneLsTwister) {
+					brainGapDistance = brainRadius * 0.16;
+					brainYLift = 2;
+					endYLift = 22;
+				}
+				let brainStartX = centerX + (deltaX / distance) * brainGapDistance;
+				let brainStartY = centerY + (deltaY / distance) * brainGapDistance - brainYLift;
+				if (phoneLsTwister) {
+					brainStartX += (centerX - brainStartX) * 0.55;
+					brainStartY += (centerY - brainStartY) * 0.28;
+				}
 				
 				// Calculate end point - extend to/past the TWISTER node
 				const nodeRadius = Math.min(nodeRect.width, nodeRect.height) / 2;
@@ -18019,16 +18038,16 @@ function mskMainDomBoot() {
 					extensionAmount = nodeRadius * 2.04 + 14;
 				}
 				/* Phone LS: forlæng yderligere kun mod Twister-cirklen */
-				if (mskIsProjectsPhoneLandscapeViewport()) {
+				if (phoneLsTwister) {
 					extensionAmount = nodeRadius * 0.78;
 				}
 				const lineEndX = nodeX + (deltaX / distance) * extensionAmount;
-				const lineEndY = nodeY + (deltaY / distance) * extensionAmount - 30; // Move line up by 30px
+				const lineEndY = nodeY + (deltaY / distance) * extensionAmount - endYLift;
 				
 				// Calculate rotation and length for the image asset
 				const angle = Math.atan2(lineEndY - brainStartY, lineEndX - brainStartX) * 180 / Math.PI;
 				let twShortLsSpokeBoost = mskIsProjectsShortLandscapeViewport() ? 1.1 : 1;
-				if (mskIsProjectsPhoneLandscapeViewport()) twShortLsSpokeBoost = 0.92;
+				if (phoneLsTwister) twShortLsSpokeBoost = 0.92;
 				const lineLength =
 					Math.sqrt((lineEndX - brainStartX) ** 2 + (lineEndY - brainStartY) ** 2) *
 					spokeLenMul *
@@ -21190,7 +21209,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update fredag 4 dec - klokken 00:57';
+			const stampText = 'update fredag 4 dec - klokken 01:06';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
