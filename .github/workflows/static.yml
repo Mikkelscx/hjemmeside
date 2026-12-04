@@ -30,6 +30,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Always tip of main — never a delayed/stale push-event SHA
+          # (a late p872 push previously overwrote a successful p873/p874 Pages deploy).
+          ref: main
+          fetch-depth: 0
       - name: Prepare slim publish tree
         run: |
           set -e
@@ -41,6 +46,8 @@ jobs:
             --exclude 'publish' \
             --exclude 'hjemmesiden' \
             --exclude 'auto-commit.log' \
+            --exclude '_archive' \
+            --exclude 'node_modules' \
             --exclude '_debug' \
             --exclude '_debug-*' \
             --exclude '_pages-*' \
