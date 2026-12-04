@@ -17817,10 +17817,15 @@ function mskMainDomBoot() {
 						brainStartX -= 22;
 						brainStartY += 24;
 					}
-					/* Phone LS: finjustér vinkel så stregen peger mere direkte op i Byens-cirklen */
+					/*
+					 * Phone LS (p876): tip sat ~0.09 fra toppen af pink (mål: midt). Træk
+					 * tydeligt ned/ind — ~+45px Y vs p875 (+12/−16 som skubbede tippen OP).
+					 * Desktop/tablet urørt. Twister-eger urørt.
+					 */
 					if (mskIsProjectsPhoneLandscapeViewport()) {
-						brainStartX += 12;
-						brainStartY -= 16;
+						brainStartX += (centerX - brainStartX) * 0.35;
+						brainStartY += (centerY - brainStartY) * 0.58;
+						brainStartY += 10;
 					}
 
 					angle = Math.atan2(lineEndY - brainStartY, lineEndX - brainStartX) * 180 / Math.PI;
@@ -18006,28 +18011,12 @@ function mskMainDomBoot() {
 				
 				// Start from outside the brain (add gap from brain center)
 				const brainRadius = Math.min(brainRect.width, brainRect.height) / 2;
+				const brainGapDistance = brainRadius * 0.45; // Start closer to brain (longer line)
 				const deltaX = nodeX - centerX;
 				const deltaY = nodeY - centerY;
 				const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) || 1;
-				const phoneLsTwister = mskIsProjectsPhoneLandscapeViewport();
-				/*
-				 * Phone LS (p872): tip tættere på hjerne-centrum + mindre Y-lift, så stregen
-				 * pege mere ned i pink (ikke græsse venstre underkant). Desktop/tablet urørt.
-				 */
-				let brainGapDistance = brainRadius * 0.45;
-				let brainYLift = 30;
-				let endYLift = 30;
-				if (phoneLsTwister) {
-					brainGapDistance = brainRadius * 0.16;
-					brainYLift = 2;
-					endYLift = 22;
-				}
-				let brainStartX = centerX + (deltaX / distance) * brainGapDistance;
-				let brainStartY = centerY + (deltaY / distance) * brainGapDistance - brainYLift;
-				if (phoneLsTwister) {
-					brainStartX += (centerX - brainStartX) * 0.55;
-					brainStartY += (centerY - brainStartY) * 0.28;
-				}
+				const brainStartX = centerX + (deltaX / distance) * brainGapDistance;
+				const brainStartY = centerY + (deltaY / distance) * brainGapDistance - 30; // Move line up by 30px
 				
 				// Calculate end point - extend to/past the TWISTER node
 				const nodeRadius = Math.min(nodeRect.width, nodeRect.height) / 2;
@@ -18038,16 +18027,16 @@ function mskMainDomBoot() {
 					extensionAmount = nodeRadius * 2.04 + 14;
 				}
 				/* Phone LS: forlæng yderligere kun mod Twister-cirklen */
-				if (phoneLsTwister) {
+				if (mskIsProjectsPhoneLandscapeViewport()) {
 					extensionAmount = nodeRadius * 0.78;
 				}
 				const lineEndX = nodeX + (deltaX / distance) * extensionAmount;
-				const lineEndY = nodeY + (deltaY / distance) * extensionAmount - endYLift;
+				const lineEndY = nodeY + (deltaY / distance) * extensionAmount - 30; // Move line up by 30px
 				
 				// Calculate rotation and length for the image asset
 				const angle = Math.atan2(lineEndY - brainStartY, lineEndX - brainStartX) * 180 / Math.PI;
 				let twShortLsSpokeBoost = mskIsProjectsShortLandscapeViewport() ? 1.1 : 1;
-				if (phoneLsTwister) twShortLsSpokeBoost = 0.92;
+				if (mskIsProjectsPhoneLandscapeViewport()) twShortLsSpokeBoost = 0.92;
 				const lineLength =
 					Math.sqrt((lineEndX - brainStartX) ** 2 + (lineEndY - brainStartY) ** 2) *
 					spokeLenMul *
@@ -21209,7 +21198,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update fredag 4 dec - klokken 01:08';
+			const stampText = 'update fredag 4 dec - klokken 01:32';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
