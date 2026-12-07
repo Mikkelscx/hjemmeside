@@ -13,7 +13,7 @@
     <script>
     (function () {
       /* Sæt version tidligt — undgå Date.now()-cache-bust af phone profiles på hvert load */
-      var vEarly = '20260924p883';
+      var vEarly = '20260924p884';
       window.mskAssetV = vEarly;
       try {
         var iw0 = window.innerWidth || 1;
@@ -158,7 +158,7 @@
     <link rel="preload" as="image" href="assets/brain-cartoon.webp" fetchpriority="high">
     <script>
     (function () {
-        var v = '20260924p883';
+        var v = '20260924p884';
         try {
             var q = new URLSearchParams(location.search || '');
             if (q.has('preview')) {
@@ -209,7 +209,7 @@
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p883';
+      var v = window.mskAssetV || '20260924p884';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -279,9 +279,16 @@
         pointer-events: none !important;
       }
     }
-    /* Telefon: skjul KUN mindmap under rotation — papir + MENU synlige (aldrig sideværts portræt) */
-    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container,
-    html.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container * {
+    /* Telefon: skjul KUN mindmap under rotation — papir + MENU synlige (aldrig sideværts portræt).
+     * p884: kræv phone-mode klasse — desktop må ikke skjules af orphan orient-pending. */
+    html.msk-projects-phone-orient-pending.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-orient-pending.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
+    html.msk-projects-phone-orient-pending.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-orient-pending.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container *,
+    html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-pt body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-pt body.projects-page.sketchbook-theme .brainstorm-container *,
+    html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container,
+    html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container * {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
@@ -310,11 +317,10 @@
      * MENU/paper stay visible. Desktop/tablet untouched.
      */
     /* LANDSCAPE phone: hide unless approved LS (landscape + ls-ready, not pending).
-     * Beat styles.css portrait opacity:1 while phone-portrait class still lingers. */
+     * Beat styles.css portrait opacity:1 while phone-portrait class still lingers.
+     * p884: ingen bare body/html:not(phone-ls) — det kunne skjule desktop hvis media matcher. */
     @media (max-height: 520px) and (max-width: 1024px) and (min-aspect-ratio: 5/4),
            (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
-      body.projects-page.sketchbook-theme .brainstorm-container,
-      body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container,
       html.msk-projects-phone-portrait body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container,
@@ -324,8 +330,10 @@
       html.msk-projects-phone-portrait:not(.msk-projects-phone-orient-pending) body.projects-page.sketchbook-theme .brainstorm-container a.project-node,
       html.msk-projects-phone-pt-ready body.projects-page.sketchbook-theme .brainstorm-container,
       html.msk-projects-phone-pt-ready body.projects-page.sketchbook-theme .brainstorm-container *,
-      html:not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container,
-      html:not(.msk-projects-phone-landscape) body.projects-page.sketchbook-theme .brainstorm-container *,
+      html.msk-projects-phone-aspect-pt body.projects-page.sketchbook-theme .brainstorm-container,
+      html.msk-projects-phone-aspect-pt body.projects-page.sketchbook-theme .brainstorm-container *,
+      html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container,
+      html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container,
       html.msk-projects-phone-landscape:not(.msk-projects-phone-ls-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-landscape.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container,
@@ -384,7 +392,8 @@
       }
     }
     /* PORTRAIT phone: hide unless approved PT (portrait + pt-ready, not pending).
-     * Covers LS→PT when landscape FOUC media stops matching before JS swaps classes. */
+     * Covers LS→PT when landscape FOUC media stops matching before JS swaps classes.
+     * p884: ingen html:not(phone-portrait) alene — kræv phone-mode / aspect / pending+aspect. */
     @media (max-width: 640px) and (orientation: portrait),
            (max-width: 640px) and (max-aspect-ratio: 1/1) {
       html.msk-projects-phone-landscape body.projects-page.sketchbook-theme .brainstorm-container,
@@ -393,8 +402,10 @@
       html.msk-projects-phone-ls-ready body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-ls-ref-canvas body.projects-page.sketchbook-theme .brainstorm-container,
       html.msk-projects-phone-ls-ref-canvas body.projects-page.sketchbook-theme .brainstorm-container *,
-      html:not(.msk-projects-phone-portrait) body.projects-page.sketchbook-theme .brainstorm-container,
-      html:not(.msk-projects-phone-portrait) body.projects-page.sketchbook-theme .brainstorm-container *,
+      html.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container,
+      html.msk-projects-phone-aspect-ls body.projects-page.sketchbook-theme .brainstorm-container *,
+      html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-pt body.projects-page.sketchbook-theme .brainstorm-container,
+      html.msk-projects-phone-orient-pending.msk-projects-phone-aspect-pt body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-portrait:not(.msk-projects-phone-pt-ready) body.projects-page.sketchbook-theme .brainstorm-container,
       html.msk-projects-phone-portrait:not(.msk-projects-phone-pt-ready) body.projects-page.sketchbook-theme .brainstorm-container *,
       html.msk-projects-phone-portrait.msk-projects-phone-orient-pending body.projects-page.sketchbook-theme .brainstorm-container,
@@ -559,7 +570,7 @@
     </script>
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p883';
+      var v = window.mskAssetV || '20260924p884';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -883,7 +894,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p883" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p884" data-msk-nav-boot="1"></script>
 
     <!-- Mobile-only projects layout (desktop/tablet unchanged) -->
     <main class="projects-mobile" role="main" aria-label="Projekter (mobil)">
@@ -1103,7 +1114,7 @@
 
     <script>
     (function () {
-      var v = window.mskAssetV || '20260924p883';
+      var v = window.mskAssetV || '20260924p884';
       try {
         var iw = window.innerWidth || 1;
         var ih = window.innerHeight || 1;
@@ -1196,7 +1207,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p883';
+        var v = window.mskAssetV || '20260924p884';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
