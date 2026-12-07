@@ -10,7 +10,7 @@
     <script>
     /* GitHub Pages cacher HTML — tving frisk URL så logo-fix ikke hænger. */
     (function () {
-        var v = '20260924p879';
+        var v = '20260924p880';
         try {
             var q = new URLSearchParams(location.search || '');
             {
@@ -142,12 +142,16 @@
             filter: none;
             -webkit-clip-path: inset(0 8% 0 5%);
             clip-path: inset(0 8% 0 5%);
+            /* Opaque #000 PNG → page’s near-black (rgba(0,8,18) / content glass): knock out black box */
+            mix-blend-mode: screen;
         }
         .uv-credit {
             text-align: center;
             margin: -148px auto 0.25rem auto; /* pull up close under logo */
             font-size: 1.1rem;
-            color: #b0e0e6;
+            color: #9fefff;
+            position: relative;
+            z-index: 2; /* logo transform creates a stacking context that would cover credit */
         }
         .uv-credit a {
             color: inherit;
@@ -218,7 +222,8 @@
                 height: auto;
             }
             .uv-credit {
-                margin: -128px auto 0.25rem auto;
+                /* Was -128px: sat credit inside logo wordmark (hidden under transform stacking) */
+                margin: -52px auto 0.4rem auto;
                 font-size: 1.05rem;
             }
         }
@@ -762,7 +767,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p879" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p880" data-msk-nav-boot="1"></script>
 
         <!-- Page Content -->
     <div class="unge-mod-uv-content">
@@ -928,7 +933,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p879';
+        var v = window.mskAssetV || '20260924p880';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
