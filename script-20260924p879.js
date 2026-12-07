@@ -798,6 +798,85 @@ function mskGetProjectsIpadPortraitLock() {
 	}
 }
 
+/** Phone/tablet PT: iPad-lock rings object er klar (cold load eller deferred LS→PT). */
+function mskProjectsPortraitLockRingsReady() {
+	try {
+		const L = mskGetProjectsIpadPortraitLock();
+		return !!(L && L.rings);
+	} catch (_) {
+		return false;
+	}
+}
+
+/**
+ * Phone LS boot deferrer portrait-lock.js/css (p867). Ved PT: kick load + CSS.
+ * Returnerer true når lock-rings er i hukommelsen.
+ */
+function mskEnsureProjectsPortraitLockAssetsLoaded() {
+	try {
+		if (mskProjectsPortraitLockRingsReady()) return true;
+		try {
+			if (typeof window.__mskLoadProjectsPortraitLockCss === 'function') {
+				window.__mskLoadProjectsPortraitLockCss();
+			}
+		} catch (_) {}
+		try {
+			if (typeof window.__mskLoadProjectsIpadPortraitLockJs === 'function') {
+				window.__mskLoadProjectsIpadPortraitLockJs();
+			}
+		} catch (_) {}
+		return mskProjectsPortraitLockRingsReady();
+	} catch (_) {
+		return false;
+	}
+}
+
+/**
+ * p878: deferred lock ankom efter LS→PT paint — genopbyg ringe til cold-PT størrelser.
+ * Hold mindmap skjult til ReadyToReveal (blank papir OK).
+ */
+function mskOnProjectsPortraitLockJsReady() {
+	try {
+		if (!document.body || !document.body.classList.contains('projects-page')) return;
+		const root = document.documentElement;
+		const phonePt =
+			root.classList.contains('msk-projects-phone-portrait') ||
+			!!(typeof mskIsProjectsPhonePortraitViewport === 'function' && mskIsProjectsPhonePortraitViewport());
+		if (!phonePt) return;
+		try {
+			mskPhoneOrientLayoutFrozen = false;
+		} catch (_) {}
+		try {
+			if (typeof mskInvalidatePhonePortraitProfileCache === 'function') {
+				mskInvalidatePhonePortraitProfileCache();
+			}
+		} catch (_) {}
+		try {
+			if (typeof mskApplyPhonePortraitProfileDocument === 'function') {
+				mskApplyPhonePortraitProfileDocument();
+			}
+		} catch (_) {}
+		try {
+			root.classList.add('msk-projects-phone-orient-pending');
+			root.classList.remove('msk-projects-phone-pt-ready', 'msk-projects-mindmap-painted');
+			mskPhoneOrientPendingSince = Date.now();
+		} catch (_) {}
+		try {
+			mskProjectsPhoneOrientHidePending();
+		} catch (_) {}
+		try {
+			if (typeof mskProjectsScheduleOrientationRelayout === 'function') {
+				mskProjectsScheduleOrientationRelayout();
+			}
+		} catch (_) {}
+	} catch (_) {}
+}
+try {
+	window.mskProjectsPortraitLockRingsReady = mskProjectsPortraitLockRingsReady;
+	window.mskEnsureProjectsPortraitLockAssetsLoaded = mskEnsureProjectsPortraitLockAssetsLoaded;
+	window.__mskOnProjectsPortraitLockJsReady = mskOnProjectsPortraitLockJsReady;
+} catch (_) {}
+
 function mskUseProjectsIpadPortraitLock() {
 	try {
 		if (!mskGetProjectsIpadPortraitLock()) return false;
@@ -1536,6 +1615,9 @@ function mskApplyProjectsIpadLandscapeDocumentMode() {
 		}
 		if (phonePortrait) {
 			try {
+				mskEnsureProjectsPortraitLockAssetsLoaded();
+			} catch (_) {}
+			try {
 				if (typeof mskApplyPhonePortraitProfileDocument === 'function') {
 					mskApplyPhonePortraitProfileDocument();
 				}
@@ -1953,6 +2035,22 @@ function mskProjectsPhoneOrientIsBroken() {
 				const hs = parseFloat(c.style.height || c.style.maxHeight || '');
 				if (Number.isFinite(hs) && hs > 0 && hs < ih * 0.55) return true;
 			}
+			/* p878: LS→PT uden portrait-lock → fallback-ringe (~⅓) indtil refresh. */
+			try {
+				if (!mskProjectsPortraitLockRingsReady()) return true;
+				const overlays = document.querySelectorAll(
+					'.brainstorm-container .msk-portrait-ring-overlay.hand-drawn-frame'
+				);
+				if (overlays.length >= 6) {
+					let maxW = 0;
+					overlays.forEach((el) => {
+						const w = parseFloat(el.style.width) || el.getBoundingClientRect().width || 0;
+						if (w > maxW) maxW = w;
+					});
+					/* Cold PT 430-wide: største ring ~430px; fallback-race ~140–190. */
+					if (maxW > 0 && maxW < 240) return true;
+				}
+			} catch (_) {}
 			/* Telefon portræt: papirlinjer kun på #msk-paper-lines-layer (ikke ::before). */
 			try {
 				const paper = document.getElementById('msk-paper-lines-layer');
@@ -2371,6 +2469,19 @@ function mskProjectsPhoneOrientSoftApprovedReady() {
 			try {
 				const rings = c.querySelectorAll('.msk-portrait-ring-overlay.hand-drawn-frame');
 				if (rings.length < 6) return false;
+			} catch (_) {
+				return false;
+			}
+			/* p878: vent på iPad-lock (deferred fra phone LS) — ellers for små fallback-ringe. */
+			try {
+				mskEnsureProjectsPortraitLockAssetsLoaded();
+				if (!mskProjectsPortraitLockRingsReady()) return false;
+				let maxW = 0;
+				c.querySelectorAll('.msk-portrait-ring-overlay.hand-drawn-frame').forEach((el) => {
+					const w = parseFloat(el.style.width) || 0;
+					if (w > maxW) maxW = w;
+				});
+				if (maxW > 0 && maxW < 240) return false;
 			} catch (_) {
 				return false;
 			}
@@ -2828,12 +2939,24 @@ function mskProjectsPhoneOrientReadyToReveal() {
 				if (rings.length < 6) return false;
 				let hasTw = false;
 				let hasKob = false;
+				let maxW = 0;
 				rings.forEach((r) => {
 					const href = (r.dataset.nodeHref || '').toLowerCase();
 					if (href.indexOf('twister') !== -1) hasTw = true;
 					if (href.indexOf('kobajer') !== -1) hasKob = true;
+					const w = parseFloat(r.style.width) || 0;
+					if (w > maxW) maxW = w;
 				});
 				if (!hasTw || !hasKob) return false;
+				/* p878: cold PT ringe er store; fallback uden lock er ~⅓ — bloker reveal. */
+				if (maxW > 0 && maxW < 240) return false;
+			} catch (_) {
+				return false;
+			}
+			/* p878: deferred portrait-lock fra phone LS skal være klar før PT-reveal. */
+			try {
+				mskEnsureProjectsPortraitLockAssetsLoaded();
+				if (!mskProjectsPortraitLockRingsReady()) return false;
 			} catch (_) {
 				return false;
 			}
@@ -3006,9 +3129,20 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 							'image.dynamic-mindmap-line, .dynamic-mindmap-line, .msk-portrait-ring-overlay, image.hand-drawn-frame'
 						).length
 					: 0;
-				const rings = c
-					? c.querySelectorAll('.msk-portrait-ring-overlay.hand-drawn-frame').length
-					: 0;
+				const ringEls = c
+					? c.querySelectorAll('.msk-portrait-ring-overlay.hand-drawn-frame')
+					: [];
+				const rings = ringEls.length;
+				let maxRingW = 0;
+				try {
+					ringEls.forEach((el) => {
+						const w = parseFloat(el.style.width) || 0;
+						if (w > maxRingW) maxRingW = w;
+					});
+				} catch (_) {}
+				try {
+					mskEnsureProjectsPortraitLockAssetsLoaded();
+				} catch (_) {}
 				ok = !!(
 					root.classList.contains('msk-projects-phone-portrait') &&
 					!root.classList.contains('msk-projects-phone-landscape') &&
@@ -3018,6 +3152,8 @@ function mskProjectsPhoneOrientRevealIfReady(allowSoftPortrait) {
 					positioned >= 6 &&
 					dyn >= 4 &&
 					rings >= 6 &&
+					mskProjectsPortraitLockRingsReady() &&
+					!(maxRingW > 0 && maxRingW < 240) &&
 					mskProjectsPhoneOrientLinesMatchNodes()
 				);
 			}
@@ -3242,6 +3378,8 @@ function mskProjectsScheduleOrientationRelayout() {
 					mskPhoneOrientLayoutFrozen = true;
 					return;
 				}
+				/* Broken (inkl. for små PT-ringe) — tillad flere passes. */
+				mskPhoneOrientLayoutFrozen = false;
 			} catch (_) {
 				return;
 			}
@@ -3279,6 +3417,9 @@ function mskProjectsScheduleOrientationRelayout() {
 				mskProjectsPhoneOrientHidePending();
 			} catch (_) {}
 			if (deviceP === true) {
+				try {
+					mskEnsureProjectsPortraitLockAssetsLoaded();
+				} catch (_) {}
 				try {
 					mskClearProjectsPhoneLandscapeRefCanvas();
 				} catch (_) {}
@@ -13301,6 +13442,18 @@ function mskMainDomBoot() {
 			mskIsProjectsPhonePortraitViewport() ||
 			document.documentElement.classList.contains('msk-projects-phone-portrait')
 		);
+		/* p878: undgå små fallback-ringe mens deferred lock loader (LS→PT). */
+		if (phone) {
+			try {
+				mskEnsureProjectsPortraitLockAssetsLoaded();
+			} catch (_) {}
+			if (
+				!mskProjectsPortraitLockRingsReady() &&
+				typeof window.__mskLoadProjectsIpadPortraitLockJs === 'function'
+			) {
+				return;
+			}
+		}
 		const ipadP = !!(
 			mskIsProjectsTabletPortraitViewport() ||
 			document.documentElement.classList.contains('msk-projects-ipad-portrait')
@@ -21198,7 +21351,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update fredag 4 dec - klokken 01:36';
+			const stampText = 'update mandag 7 dec - klokken 15:20';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
