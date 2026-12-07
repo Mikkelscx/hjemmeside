@@ -14438,7 +14438,7 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page h1.uv-headline + p.uv-credit {
-        margin: -52px auto 0.4rem auto !important;
+        margin: -80px auto 0.4rem auto !important;
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page .uv-credit {
@@ -16841,7 +16841,7 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
 
     /* “Lavet med …” under clipped logo — not inside wordmark (-128px hid credit under transform) */
     body.unge-mod-uv-page h1.uv-headline + p.uv-credit {
-        margin: -52px auto 0.4rem auto !important;
+        margin: -80px auto 0.4rem auto !important;
     }
 
     body.unge-mod-uv-page .unge-mod-uv-content .uv-print-grid,
