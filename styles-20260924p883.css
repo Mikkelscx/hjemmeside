@@ -14438,7 +14438,7 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page h1.uv-headline + p.uv-credit {
-        margin: -52px auto 0.4rem auto !important;
+        margin: -80px auto 0.4rem auto !important;
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page .uv-credit {
@@ -16841,7 +16841,7 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
 
     /* “Lavet med …” under clipped logo — not inside wordmark (-128px hid credit under transform) */
     body.unge-mod-uv-page h1.uv-headline + p.uv-credit {
-        margin: -52px auto 0.4rem auto !important;
+        margin: -80px auto 0.4rem auto !important;
     }
 
     body.unge-mod-uv-page .unge-mod-uv-content .uv-print-grid,
@@ -16882,42 +16882,35 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
     }
 }
 
-/* Phone / tablet landscape: less upward pull so logo clears back button + top chrome */
+/* Phone / tablet landscape: keep full infinity logo in short viewports (no top clip) */
 @media (max-width: 1024px) and (orientation: landscape) and (max-height: 520px) {
-    /* unge-mod-uv.html har margin: 2rem + padding: 3rem — for >640px bredde gælder ikke max-width:640-regler; træk kortet op */
+    /* Clear MENU + safe-area; avoid negative margin that shoved logo under the viewport top */
     body.unge-mod-uv-page .unge-mod-uv-content {
-        padding-top: 0.05rem !important;
+        padding-top: 0.7rem !important;
         padding-left: 1.25rem !important;
         padding-right: 1.25rem !important;
         padding-bottom: 1.25rem !important;
-        margin-top: -0.45rem !important;
+        margin-top: calc(env(safe-area-inset-top, 0px) + 2.85rem) !important;
         margin-bottom: 0.85rem !important;
+        overflow: visible !important;
     }
-    /*
-     * HTML har ikke .uv-hero — hele stakken (logo → Lavet med → BRIEF → bokse) skal trækkes op samlet.
-     * margin-top på h1 svarer til den tidligere .uv-hero-træk.
-     */
-    /*
-     * Under logo: kraftig op-træk. h1 har lille neg. bund — hovedtræk på credit (undgår at margin-collapse
-     * slugger kun én af to store negative margins).
-     */
     body.unge-mod-uv-page .unge-mod-uv-content h1.uv-headline {
-        margin: -88px auto 0.12rem auto !important;
+        margin: 0 auto 0.08rem auto !important;
         line-height: 0 !important;
     }
     body.unge-mod-uv-page .unge-mod-uv-content h1.uv-headline + p.uv-credit {
-        /* Under logo (ikke ind i wordmark); z-index i mobil-blokken holder credit synlig */
-        margin: clamp(-72px, -10vw, -48px) auto 0.2rem !important;
+        /* Keep credit near logo without pulling the wordmark upward again */
+        margin: 0.05rem auto 0.22rem !important;
         position: relative !important;
         z-index: 2 !important;
         color: #9fefff !important;
     }
     body.unge-mod-uv-page .unge-mod-uv-content .uv-credit + h4 {
-        margin-top: -0.38rem !important;
+        margin-top: -0.2rem !important;
         line-height: 1.08 !important;
     }
     body.unge-mod-uv-page .unge-mod-uv-content .uv-credit + h4 + p {
-        margin-top: -0.22em !important;
+        margin-top: -0.18em !important;
         margin-bottom: 0.2rem !important;
         line-height: 1.2 !important;
     }
@@ -16932,9 +16925,15 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
         margin-top: 0.28rem !important;
     }
     body.unge-mod-uv-page .uv-headline__logo {
-        -webkit-clip-path: inset(10% 8% 22% 5%) !important;
-        clip-path: inset(10% 8% 22% 5%) !important;
-        transform: translateY(-15px);
+        width: min(22vw, 168px) !important;
+        max-width: 168px !important;
+        max-height: min(42vh, 148px) !important;
+        height: auto !important;
+        object-fit: contain !important;
+        /* Side crop only — do not inset the top of the infinity mark */
+        -webkit-clip-path: inset(0 6% 8% 4%) !important;
+        clip-path: inset(0 6% 8% 4%) !important;
+        transform: none !important;
         mix-blend-mode: screen !important;
     }
 }
