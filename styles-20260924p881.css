@@ -14037,6 +14037,9 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         margin-right: auto !important;
         margin-bottom: 0 !important;
         line-height: 1.1 !important;
+        position: relative !important;
+        z-index: 2 !important;
+        color: #9fefff !important;
     }
 
     body.unge-mod-uv-page .uv-credit + h4 {
@@ -14053,6 +14056,7 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         -webkit-clip-path: inset(16% 8% 28% 5%) !important;
         clip-path: inset(16% 8% 28% 5%) !important;
         transform: translateY(-14px);
+        mix-blend-mode: screen !important;
     }
 
     /* UNGE MOD UV: remove the extra inner "infobox" frame on mobile */
@@ -14434,7 +14438,7 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page h1.uv-headline + p.uv-credit {
-        margin: -128px auto 0.25rem auto !important;
+        margin: -52px auto 0.4rem auto !important;
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page .uv-credit {
@@ -14442,6 +14446,9 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         margin-right: auto !important;
         margin-bottom: 0 !important;
         line-height: 1.1 !important;
+        position: relative !important;
+        z-index: 2 !important;
+        color: #9fefff !important;
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page .uv-credit + h4 {
@@ -14457,6 +14464,7 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         -webkit-clip-path: inset(16% 8% 28% 5%) !important;
         clip-path: inset(16% 8% 28% 5%) !important;
         transform: translateY(-46px) !important;
+        mix-blend-mode: screen !important;
     }
 
     html.phone-portrait-zoom-stable body.unge-mod-uv-page .uv-brief-box {
@@ -16828,11 +16836,12 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
     }
     body.unge-mod-uv-page .uv-headline__logo {
         transform: translateY(-46px) !important;
+        mix-blend-mode: screen !important;
     }
 
-    /* “Lavet med …” — samme idé som i unge-mod-uv.html (-128px @768); -2.45rem overskrev det med !important */
+    /* “Lavet med …” under clipped logo — not inside wordmark (-128px hid credit under transform) */
     body.unge-mod-uv-page h1.uv-headline + p.uv-credit {
-        margin: -128px auto 0.25rem auto !important;
+        margin: -52px auto 0.4rem auto !important;
     }
 
     body.unge-mod-uv-page .unge-mod-uv-content .uv-print-grid,
@@ -16897,8 +16906,11 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
         line-height: 0 !important;
     }
     body.unge-mod-uv-page .unge-mod-uv-content h1.uv-headline + p.uv-credit {
-        /* Lidt mindre end forrige træk — undgår overlap med titel i logo-PNG */
-        margin: clamp(-188px, -27vw, -148px) auto 0.12rem !important;
+        /* Under logo (ikke ind i wordmark); z-index i mobil-blokken holder credit synlig */
+        margin: clamp(-72px, -10vw, -48px) auto 0.2rem !important;
+        position: relative !important;
+        z-index: 2 !important;
+        color: #9fefff !important;
     }
     body.unge-mod-uv-page .unge-mod-uv-content .uv-credit + h4 {
         margin-top: -0.38rem !important;
@@ -16923,6 +16935,7 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
         -webkit-clip-path: inset(10% 8% 22% 5%) !important;
         clip-path: inset(10% 8% 22% 5%) !important;
         transform: translateY(-15px);
+        mix-blend-mode: screen !important;
     }
 }
 
