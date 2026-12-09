@@ -15344,8 +15344,9 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         width: auto !important;
         transform: translateX(-6px) !important;
         /* Større billeder i kort landskab — stadig inden for typisk ~390–430px høj viewport */
-        max-height: min(82vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 22px));
-        overflow: hidden;
+        max-height: min(82vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 22px)) !important;
+        /* !important: tablet coarse-landskab sætter overflow:visible — phone LS skal croppe frac-zoom */
+        overflow: hidden !important;
         align-self: flex-start;
     }
     html body.repop-page .repop-mobile-stack__media img {
@@ -15355,6 +15356,13 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         height: auto !important;
         object-fit: contain !important;
         object-position: center top;
+    }
+    /*
+     * Efter LFW asset 4/5: PNG har stor hvid padding (data-lfw-content-frac).
+     * Phone LS: lad JS-zoom fylde kolonnen; crop via overflow — ikke max-height der skalerer indholdet ned.
+     */
+    html body.repop-page .repop-mobile-stack__media img[data-lfw-content-frac] {
+        max-height: none !important;
     }
     /* Ingen scale her: scale() ændrer ikke layout-boksen og overflow’ede i kort landskab */
     html body.repop-page .repop-mobile-stack__media img.repop-lfw-img--promo {
@@ -17904,7 +17912,8 @@ body.repop-page .repop-lfw-hotspot {
  * Kun tablet (hover: none / pointer: coarse) — ellers overskriver 0.86/1.14-grid
  * desktop 50/50 på laptops ≤1600px og bytter billedstørrelse efter DOM-rækkefølge.
  */
-@media (min-width: 641px) and (max-width: 1600px) and (min-aspect-ratio: 11/10) and (hover: none) and (pointer: coarse) {
+/* min-height:521px: undgå at denne iPad-landskab-grid overskriver phone short LS (max-height 520) */
+@media (min-width: 641px) and (max-width: 1600px) and (min-height: 521px) and (min-aspect-ratio: 11/10) and (hover: none) and (pointer: coarse) {
     html body.repop-page .repop-lfw-segment .repop-mobile-stack--lfw,
     html body.repop-page .repop-lfw-segment .repop-mobile-stack {
         display: grid !important;

@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p886';
+        window.mskAssetV = '20260924p887';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -364,7 +364,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p886" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p887" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -544,6 +544,14 @@
     /* Kun LFW-billeder med data-lfw-content-frac (zoom) — layout/stemning styres af <style> ovenfor */
     (function () {
         var mqPhone = "(max-width: 768px)";
+        /**
+         * Telefon landskab (fx iPhone 14 Pro Max 932×430): bredde >768 så mqPhone misser,
+         * men CSS phone-LS (max-height:520) er aktiv — frac-zoom skal følge med, ellers
+         * ser asset 4/5 (hvid padding i PNG) mindre ud end SoMe/asset 2/3.
+         */
+        var mqPhoneLandscape =
+            "(max-width: 1024px) and (max-height: 520px) and (orientation: landscape), " +
+            "(max-width: 1024px) and (max-height: 520px) and (min-aspect-ratio: 1/1)";
         /** Tablet portræt fra 641px — samme som CSS Z-layout + mockup-frac */
         var mqIpadPortrait =
             "(min-width: 641px) and (max-width: 1024px) and (orientation: portrait), " +
@@ -562,10 +570,11 @@
         var DESKTOP_FRAC_SHRINK = 1;
         function apply() {
             var phone = window.matchMedia(mqPhone).matches;
+            var phoneLandscape = window.matchMedia(mqPhoneLandscape).matches;
             var ipadPortrait = window.matchMedia(mqIpadPortrait).matches;
             var ipadLandscape = window.matchMedia(mqIpadLandscape).matches;
             var desktop = window.matchMedia(mqDesktop).matches;
-            var useFracZoom = phone || ipadPortrait || ipadLandscape || desktop;
+            var useFracZoom = phone || phoneLandscape || ipadPortrait || ipadLandscape || desktop;
             var fracShrink = PORTRAIT_FRAC_SHRINK_PHONE;
             if (desktop) {
                 fracShrink = DESKTOP_FRAC_SHRINK;
@@ -582,6 +591,12 @@
                         var wPct = (100 / frac) * fracShrink;
                         img.style.setProperty("width", wPct + "%", "important");
                         img.style.setProperty("max-width", "none", "important");
+                        /* Phone LS: drop max-height så zoom kan croppe hvid padding via overflow:hidden */
+                        if (phoneLandscape && !ipadLandscape) {
+                            img.style.setProperty("max-height", "none", "important");
+                        } else {
+                            img.style.removeProperty("max-height");
+                        }
                         if (ipadLandscape) {
                             img.style.setProperty("margin-left", "0", "important");
                             img.style.setProperty("margin-right", "0", "important");
@@ -595,11 +610,13 @@
                         img.style.removeProperty("max-width");
                         img.style.removeProperty("margin-left");
                         img.style.removeProperty("margin-right");
+                        img.style.removeProperty("max-height");
                     } else {
                         img.style.setProperty("width", "100%", "important");
                         img.style.setProperty("max-width", "none", "important");
                         img.style.removeProperty("margin-left");
                         img.style.removeProperty("margin-right");
+                        img.style.removeProperty("max-height");
                     }
                     img.style.setProperty("height", "auto", "important");
                     img.style.setProperty("display", "block", "important");
@@ -609,6 +626,7 @@
                     img.style.removeProperty("max-width");
                     img.style.removeProperty("margin-left");
                     img.style.removeProperty("margin-right");
+                    img.style.removeProperty("max-height");
                     img.style.removeProperty("height");
                     img.style.removeProperty("display");
                     img.style.removeProperty("box-sizing");
@@ -631,7 +649,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p886';
+        var v = window.mskAssetV || '20260924p887';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
