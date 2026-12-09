@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p887';
+        window.mskAssetV = '20260924p888';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -364,7 +364,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p887" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p888" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -567,6 +567,13 @@
         var PORTRAIT_FRAC_SHRINK_IPAD = 0.945;
         /** iPad landskab: lidt større zoom + venstrejusteret (overflow mod højre — overlap med tekst undgås) */
         var LANDSCAPE_FRAC_SHRINK = 0.985;
+        /**
+         * Phone short LS (~430px høj): mildere end 0.96 — fuld content-frac zoom + overflow:hidden
+         * skar OOH-postere over (p887). Hellere lidt PNG-margen end klippet foto.
+         */
+        var PHONE_LANDSCAPE_FRAC_SHRINK = 0.82;
+        /** Cap zoom-bredde i phone LS så billedet kan contain’e i max-height */
+        var PHONE_LANDSCAPE_FRAC_WIDTH_CAP = 122;
         var DESKTOP_FRAC_SHRINK = 1;
         function apply() {
             var phone = window.matchMedia(mqPhone).matches;
@@ -578,6 +585,8 @@
             var fracShrink = PORTRAIT_FRAC_SHRINK_PHONE;
             if (desktop) {
                 fracShrink = DESKTOP_FRAC_SHRINK;
+            } else if (phoneLandscape && !ipadLandscape) {
+                fracShrink = PHONE_LANDSCAPE_FRAC_SHRINK;
             } else if (ipadLandscape) {
                 fracShrink = LANDSCAPE_FRAC_SHRINK;
             } else if (ipadPortrait) {
@@ -589,14 +598,13 @@
                 if (useFracZoom) {
                     if (!isNaN(frac) && frac > 0 && frac < 1) {
                         var wPct = (100 / frac) * fracShrink;
+                        /* Phone LS: cap zoom + behold CSS max-height/contain — ingen vertikal crop af foto */
+                        if (phoneLandscape && !ipadLandscape) {
+                            wPct = Math.min(wPct, PHONE_LANDSCAPE_FRAC_WIDTH_CAP);
+                        }
                         img.style.setProperty("width", wPct + "%", "important");
                         img.style.setProperty("max-width", "none", "important");
-                        /* Phone LS: drop max-height så zoom kan croppe hvid padding via overflow:hidden */
-                        if (phoneLandscape && !ipadLandscape) {
-                            img.style.setProperty("max-height", "none", "important");
-                        } else {
-                            img.style.removeProperty("max-height");
-                        }
+                        img.style.removeProperty("max-height");
                         if (ipadLandscape) {
                             img.style.setProperty("margin-left", "0", "important");
                             img.style.setProperty("margin-right", "0", "important");
@@ -649,7 +657,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p887';
+        var v = window.mskAssetV || '20260924p888';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||

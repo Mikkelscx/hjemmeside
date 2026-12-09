@@ -15345,7 +15345,7 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         transform: translateX(-6px) !important;
         /* Større billeder i kort landskab — stadig inden for typisk ~390–430px høj viewport */
         max-height: min(82vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 22px)) !important;
-        /* !important: tablet coarse-landskab sætter overflow:visible — phone LS skal croppe frac-zoom */
+        /* !important: tablet coarse-landskab sætter overflow:visible — phone LS må skjule PNG-hvidkant, ikke foto */
         overflow: hidden !important;
         align-self: flex-start;
     }
@@ -15358,11 +15358,14 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         object-position: center top;
     }
     /*
-     * Efter LFW asset 4/5: PNG har stor hvid padding (data-lfw-content-frac).
-     * Phone LS: lad JS-zoom fylde kolonnen; crop via overflow — ikke max-height der skalerer indholdet ned.
+     * Efter LFW asset 4/5: PNG har hvid padding (data-lfw-content-frac).
+     * Phone LS: behold max-height + contain — p887 max-height:none + hård zoom skar postere over.
+     * Frac-zoom må kun trimme PNG-margen; selve fotoet skal være helt synligt.
      */
     html body.repop-page .repop-mobile-stack__media img[data-lfw-content-frac] {
-        max-height: none !important;
+        max-height: min(80vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 32px)) !important;
+        object-fit: contain !important;
+        object-position: center center !important;
     }
     /* Ingen scale her: scale() ændrer ikke layout-boksen og overflow’ede i kort landskab */
     html body.repop-page .repop-mobile-stack__media img.repop-lfw-img--promo {
