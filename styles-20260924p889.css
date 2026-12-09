@@ -15336,33 +15336,44 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
     /* Image column fills more of the row; nudge left + gutter so badges don’t overlap the text */
     html body.repop-page .repop-mobile-stack__media {
-        flex: 0 0 58% !important;
-        max-width: 58% !important;
+        flex: 0 0 62% !important;
+        max-width: 62% !important;
         min-width: 0 !important;
         margin-left: 0 !important;
-        margin-right: 0.4rem !important;
+        margin-right: 0.3rem !important;
         width: auto !important;
         transform: translateX(-6px) !important;
-        /* Større billeder i kort landskab — stadig inden for typisk ~390–430px høj viewport */
-        max-height: min(82vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 22px)) !important;
-        /* !important: tablet coarse-landskab sætter overflow:visible — phone LS skal croppe frac-zoom */
+        /* Større billeder i kort landskab — næsten fuld viewport (menu overlays; nav trækkes ikke fra) */
+        max-height: min(96vh, calc(var(--vh, 100dvh) - 22px)) !important;
+        /* !important: tablet coarse-landskab sætter overflow:visible — phone LS må skjule PNG-hvidkant, ikke foto */
         overflow: hidden !important;
         align-self: flex-start;
     }
     html body.repop-page .repop-mobile-stack__media img {
         max-width: 100% !important;
         width: 100% !important;
-        max-height: min(80vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 32px)) !important;
+        max-height: min(84vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 24px)) !important;
         height: auto !important;
         object-fit: contain !important;
         object-position: center top;
     }
     /*
-     * Efter LFW asset 4/5: PNG har stor hvid padding (data-lfw-content-frac).
-     * Phone LS: lad JS-zoom fylde kolonnen; crop via overflow — ikke max-height der skalerer indholdet ned.
+     * Efter LFW asset 4/5: PNG har hvid padding (data-lfw-content-frac).
+     * Phone LS: centrér zoomet img i kolonnen, så overflow klipper padding symmetrisk
+     * (top-align skar bund af foto). Cap i JS ~132 (mellem p888=122 og p887≈156).
      */
+    html body.repop-page
+        .repop-mobile-stack__media:has(> img[data-lfw-content-frac]) {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
     html body.repop-page .repop-mobile-stack__media img[data-lfw-content-frac] {
         max-height: none !important;
+        height: auto !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+        flex-shrink: 0 !important;
     }
     /* Ingen scale her: scale() ændrer ikke layout-boksen og overflow’ede i kort landskab */
     html body.repop-page .repop-mobile-stack__media img.repop-lfw-img--promo {

@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p888';
+        window.mskAssetV = '20260924p889';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -364,7 +364,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p888" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p889" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -568,12 +568,12 @@
         /** iPad landskab: lidt større zoom + venstrejusteret (overflow mod højre — overlap med tekst undgås) */
         var LANDSCAPE_FRAC_SHRINK = 0.985;
         /**
-         * Phone short LS (~430px høj): mildere end 0.96 — fuld content-frac zoom + overflow:hidden
-         * skar OOH-postere over (p887). Hellere lidt PNG-margen end klippet foto.
+         * Phone short LS (~430px høj): mellem p887 (~156% uncapped → crop) og p888 (0.82/122 → for lille).
+         * Media centrerer img + højere max-height; overflow klipper PNG-padding (padT/B ≈14%).
          */
-        var PHONE_LANDSCAPE_FRAC_SHRINK = 0.82;
-        /** Cap zoom-bredde i phone LS så billedet kan contain’e i max-height */
-        var PHONE_LANDSCAPE_FRAC_WIDTH_CAP = 122;
+        var PHONE_LANDSCAPE_FRAC_SHRINK = 0.90;
+        /** Cap zoom-bredde i phone LS — midt mellem p888=122 og p887≈156; ingen poster-crop */
+        var PHONE_LANDSCAPE_FRAC_WIDTH_CAP = 138;
         var DESKTOP_FRAC_SHRINK = 1;
         function apply() {
             var phone = window.matchMedia(mqPhone).matches;
@@ -598,14 +598,17 @@
                 if (useFracZoom) {
                     if (!isNaN(frac) && frac > 0 && frac < 1) {
                         var wPct = (100 / frac) * fracShrink;
-                        /* Phone LS: cap zoom + behold CSS max-height/contain — ingen vertikal crop af foto */
+                        /* Phone LS: cap zoom; max-height:none så zoom fylder — cap holder foto inden for kolonnen */
                         if (phoneLandscape && !ipadLandscape) {
                             wPct = Math.min(wPct, PHONE_LANDSCAPE_FRAC_WIDTH_CAP);
+                            img.style.setProperty("max-height", "none", "important");
+                        } else {
+                            img.style.removeProperty("max-height");
                         }
                         img.style.setProperty("width", wPct + "%", "important");
                         img.style.setProperty("max-width", "none", "important");
-                        img.style.removeProperty("max-height");
-                        if (ipadLandscape) {
+                        if (ipadLandscape || (phoneLandscape && !ipadLandscape)) {
+                            /* Phone LS: CSS flex-center på media — ingen negativ margin */
                             img.style.setProperty("margin-left", "0", "important");
                             img.style.setProperty("margin-right", "0", "important");
                         } else {
@@ -657,7 +660,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p888';
+        var v = window.mskAssetV || '20260924p889';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
