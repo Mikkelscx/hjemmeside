@@ -15336,15 +15336,15 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
     /* Image column fills more of the row; nudge left + gutter so badges don’t overlap the text */
     html body.repop-page .repop-mobile-stack__media {
-        flex: 0 0 58% !important;
-        max-width: 58% !important;
+        flex: 0 0 62% !important;
+        max-width: 62% !important;
         min-width: 0 !important;
         margin-left: 0 !important;
-        margin-right: 0.4rem !important;
+        margin-right: 0.3rem !important;
         width: auto !important;
         transform: translateX(-6px) !important;
-        /* Større billeder i kort landskab — stadig inden for typisk ~390–430px høj viewport */
-        max-height: min(82vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 22px)) !important;
+        /* Større billeder i kort landskab — næsten fuld viewport (menu overlays; nav trækkes ikke fra) */
+        max-height: min(96vh, calc(var(--vh, 100dvh) - 22px)) !important;
         /* !important: tablet coarse-landskab sætter overflow:visible — phone LS må skjule PNG-hvidkant, ikke foto */
         overflow: hidden !important;
         align-self: flex-start;
@@ -15352,20 +15352,28 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     html body.repop-page .repop-mobile-stack__media img {
         max-width: 100% !important;
         width: 100% !important;
-        max-height: min(80vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 32px)) !important;
+        max-height: min(84vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 24px)) !important;
         height: auto !important;
         object-fit: contain !important;
         object-position: center top;
     }
     /*
      * Efter LFW asset 4/5: PNG har hvid padding (data-lfw-content-frac).
-     * Phone LS: behold max-height + contain — p887 max-height:none + hård zoom skar postere over.
-     * Frac-zoom må kun trimme PNG-margen; selve fotoet skal være helt synligt.
+     * Phone LS: centrér zoomet img i kolonnen, så overflow klipper padding symmetrisk
+     * (top-align skar bund af foto). Cap i JS ~132 (mellem p888=122 og p887≈156).
      */
+    html body.repop-page
+        .repop-mobile-stack__media:has(> img[data-lfw-content-frac]) {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
     html body.repop-page .repop-mobile-stack__media img[data-lfw-content-frac] {
-        max-height: min(80vh, calc(var(--vh, 100dvh) - var(--navBarTotal) - 32px)) !important;
+        max-height: none !important;
+        height: auto !important;
         object-fit: contain !important;
         object-position: center center !important;
+        flex-shrink: 0 !important;
     }
     /* Ingen scale her: scale() ændrer ikke layout-boksen og overflow’ede i kort landskab */
     html body.repop-page .repop-mobile-stack__media img.repop-lfw-img--promo {
@@ -15527,6 +15535,57 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh .repop-lfw-marker__sub {
         margin-left: 1.52rem !important;
+    }
+
+    /*
+     * Før LFW SoMe (telefon-mockup + orange tekst): næsten kvadratisk PNG blev
+     * højde-cappet (~84vh) med object-fit:contain, så mockuppet letterboxede
+     * inde i kolonnen og fyldte mindre end asset 2/4/5 (frac, max-height:none).
+     * Kun phone short landscape — desktop/tablet røres ikke.
+     */
+    html body.repop-page .repop-lfw-segment--first {
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+        margin-top: 0.35rem !important;
+        margin-bottom: 0.35rem !important;
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.45rem !important;
+        min-height: calc(100dvh - var(--navBarTotal, 0px) - 4px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+    }
+    html body.repop-page .repop-lfw-segment--first > h3 {
+        margin-bottom: 0.35rem !important;
+    }
+    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack--lfw,
+    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack {
+        flex: 1 1 auto !important;
+        align-items: stretch !important;
+        min-height: calc(100dvh - var(--navBarTotal, 52px) - 8px) !important;
+        width: 100% !important;
+    }
+    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack__media {
+        flex: 1 1 64% !important;
+        max-width: 64% !important;
+        max-height: none !important;
+        height: auto !important;
+        align-self: stretch !important;
+        overflow: hidden !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack__media img.repop-lfw-img--promo {
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        max-height: none !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        flex: 1 1 auto !important;
+        transform: none !important;
     }
 }
 

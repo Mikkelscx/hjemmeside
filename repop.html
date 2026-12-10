@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p889';
+        window.mskAssetV = '20260924p890';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -364,7 +364,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p889" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p890" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -451,7 +451,7 @@
                 
                 <!-- Right Side - Før LFW Asset 2 -->
                 <div class="repop-mobile-stack__media" style="text-align: center;">
-                    <img src="assets/Før LFW asset 2.png" alt="Før LFW Asset 2" style="height: auto;" decoding="async" loading="lazy">
+                    <img src="assets/Før LFW asset 2.png" alt="Før LFW Asset 2" data-lfw-content-frac="0.87" data-lfw-frac-scope="phone-landscape" style="height: auto;" decoding="async" loading="lazy">
                 </div>
             </div>
         </div>
@@ -595,8 +595,13 @@
             document.querySelectorAll(".repop-lfw-segment .repop-mobile-stack__media img").forEach(function (img) {
                 var fracRaw = img.getAttribute("data-lfw-content-frac");
                 var frac = fracRaw == null ? NaN : parseFloat(fracRaw);
+                /* phone-landscape scope: Før LFW asset 2 — match Efter fill uden desktop/tablet zoom */
+                var fracScope = img.getAttribute("data-lfw-frac-scope");
+                var fracInScope =
+                    !fracScope ||
+                    (fracScope === "phone-landscape" && phoneLandscape && !ipadLandscape);
                 if (useFracZoom) {
-                    if (!isNaN(frac) && frac > 0 && frac < 1) {
+                    if (!isNaN(frac) && frac > 0 && frac < 1 && fracInScope) {
                         var wPct = (100 / frac) * fracShrink;
                         /* Phone LS: cap zoom; max-height:none så zoom fylder — cap holder foto inden for kolonnen */
                         if (phoneLandscape && !ipadLandscape) {
@@ -660,7 +665,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p889';
+        var v = window.mskAssetV || '20260924p890';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
