@@ -15536,6 +15536,33 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh .repop-lfw-marker__sub {
         margin-left: 1.52rem !important;
     }
+
+    /*
+     * Phone LS: alle LFW-billeder deler samme ramme — 62% kolonne × samme højde
+     * som asset 2/4/5 (media-loftet). p890 strakte Før LFW SoMe til næsten fuld
+     * viewport; asset 3 var lavere pga. ~84vh-cap. Kalender-cirkler røres ikke.
+     */
+    html body.repop-page .repop-lfw-segment .repop-mobile-stack__media {
+        flex: 0 0 62% !important;
+        max-width: 62% !important;
+        width: auto !important;
+        height: min(96vh, calc(var(--vh, 100dvh) - 22px)) !important;
+        max-height: min(96vh, calc(var(--vh, 100dvh) - 22px)) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        align-self: flex-start !important;
+    }
+    html body.repop-page .repop-lfw-segment .repop-mobile-stack__media img {
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+        flex-shrink: 0 !important;
+    }
 }
 
 /* Touch landscape/tablet: use a single full-screen paper page (removes left/right/down dead space) */
