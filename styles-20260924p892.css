@@ -15538,53 +15538,36 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
 
     /*
-     * Før LFW SoMe (telefon-mockup + orange tekst): næsten kvadratisk PNG blev
-     * højde-cappet (~84vh) med object-fit:contain, så mockuppet letterboxede
-     * inde i kolonnen og fyldte mindre end asset 2/4/5 (frac, max-height:none).
-     * Kun phone short landscape — desktop/tablet røres ikke.
+     * Phone LS: alle LFW-billeder deler én ramme, lille nok til at hele
+     * bitmapet er synligt i 932×430 (under MENU, over safe-area).
+     * p891 var 62% × min(96vh, 100dvh−22px) ≈ 557×408 og klippede rammen.
+     * Kalender-cirkler røres ikke.
      */
-    html body.repop-page .repop-lfw-segment--first {
-        width: 100% !important;
-        max-width: none !important;
-        box-sizing: border-box !important;
-        margin-top: 0.35rem !important;
-        margin-bottom: 0.35rem !important;
-        padding-top: 0.4rem !important;
-        padding-bottom: 0.45rem !important;
-        min-height: calc(100dvh - var(--navBarTotal, 0px) - 4px) !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-    }
-    html body.repop-page .repop-lfw-segment--first > h3 {
-        margin-bottom: 0.35rem !important;
-    }
-    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack--lfw,
-    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack {
-        flex: 1 1 auto !important;
-        align-items: stretch !important;
-        min-height: calc(100dvh - var(--navBarTotal, 52px) - 8px) !important;
-        width: 100% !important;
-    }
-    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack__media {
-        flex: 1 1 64% !important;
-        max-width: 64% !important;
-        max-height: none !important;
-        height: auto !important;
-        align-self: stretch !important;
-        overflow: hidden !important;
+    html body.repop-page .repop-lfw-segment .repop-mobile-stack__media {
+        flex: 0 1 400px !important;
+        width: 400px !important;
+        max-width: min(400px, 100%) !important;
+        min-width: 0 !important;
+        height: min(284px, calc(100dvh - env(safe-area-inset-bottom, 0px) - 146px)) !important;
+        max-height: min(284px, calc(100dvh - env(safe-area-inset-bottom, 0px) - 146px)) !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        transform: none !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
+        overflow: hidden !important;
+        align-self: flex-start !important;
     }
-    html body.repop-page .repop-lfw-segment--first .repop-mobile-stack__media img.repop-lfw-img--promo {
+    html body.repop-page .repop-lfw-segment .repop-mobile-stack__media img {
         width: 100% !important;
-        max-width: none !important;
+        max-width: 100% !important;
         height: 100% !important;
-        max-height: none !important;
-        object-fit: cover !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
         object-position: center center !important;
-        flex: 1 1 auto !important;
+        flex-shrink: 1 !important;
+        margin: 0 !important;
         transform: none !important;
     }
 }

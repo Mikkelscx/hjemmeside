@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p891';
+        window.mskAssetV = '20260924p892';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -364,7 +364,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p891" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p892" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -593,6 +593,19 @@
                 fracShrink = PORTRAIT_FRAC_SHRINK_IPAD;
             }
             document.querySelectorAll(".repop-lfw-segment .repop-mobile-stack__media img").forEach(function (img) {
+                /* Phone LS: ingen frac-zoom — CSS-rammen er fælles, og object-fit:contain viser hele billedet. */
+                if (phoneLandscape && !ipadLandscape) {
+                    img.style.setProperty("width", "100%", "important");
+                    img.style.setProperty("max-width", "100%", "important");
+                    img.style.setProperty("height", "100%", "important");
+                    img.style.setProperty("max-height", "100%", "important");
+                    img.style.setProperty("object-fit", "contain", "important");
+                    img.style.setProperty("margin-left", "0", "important");
+                    img.style.setProperty("margin-right", "0", "important");
+                    img.style.setProperty("display", "block", "important");
+                    img.style.setProperty("box-sizing", "border-box", "important");
+                    return;
+                }
                 var fracRaw = img.getAttribute("data-lfw-content-frac");
                 var frac = fracRaw == null ? NaN : parseFloat(fracRaw);
                 /* phone-landscape scope: Før LFW asset 2 — match Efter fill uden desktop/tablet zoom */
@@ -665,7 +678,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p891';
+        var v = window.mskAssetV || '20260924p892';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
