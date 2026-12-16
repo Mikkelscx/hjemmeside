@@ -15434,12 +15434,12 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     /*
      * LFW asset 6: PNG er 3508×2480 med gennemsigtig luft over/under cirklerne
      * (cirkler y 0.282–0.714, x 0.074–0.949). max-height + contain gjorde rækken
-     * smal og midtstillet. Phone LS viser y 0.198–0.802 i næsten fuld kortbredde.
+     * smal og midtstillet. Phone LS (aspect 2.62) fylder kortbredden; vindue y ~0.209–0.749.
      * Højden klemmes så labels bliver over stemplet og under viewport-kanten.
      * Desktop/tablet røres ikke.
      */
     html body.repop-page .repop-lfw-overview {
-        --repop-ls-cal-aspect: 2.342;
+        --repop-ls-cal-aspect: 2.62;
         padding: 0.4rem 0.15rem 2.35rem !important;
         margin: 0.2rem 0 0.35rem !important;
         width: 100% !important;
@@ -15456,9 +15456,9 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         position: relative !important;
         flex: 0 0 auto !important;
         display: block !important;
-        width: min(100%, calc((100dvh - 68px) * var(--repop-ls-cal-aspect, 2.342))) !important;
+        width: min(100%, calc((100dvh - 68px) * var(--repop-ls-cal-aspect, 2.62))) !important;
         max-width: 100% !important;
-        aspect-ratio: 2.342 / 1 !important;
+        aspect-ratio: 2.62 / 1 !important;
         height: auto !important;
         min-height: 0 !important;
         margin: 0 auto !important;
@@ -15467,7 +15467,7 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     html body.repop-page .repop-lfw-overview__track .repop-lfw-overview__img {
         position: absolute !important;
         left: 0 !important;
-        top: -32.78% !important;
+        top: -38.7% !important;
         width: 100% !important;
         max-width: none !important;
         height: auto !important;
@@ -15522,25 +15522,25 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         margin-top: 0.1rem !important;
         white-space: normal !important;
     }
-    /* left = cirkelmidte i PNG. top = cirkelkant i det beskårne vindue (y 0.198–0.802). */
+    /* left = cirkelmidte i PNG. top = cirkelkant i det beskårne vindue (aspect 2.62). */
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--pre {
-        top: 85.4% !important;
+        top: 93.5% !important;
         left: 17.1% !important;
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--some {
-        top: 13.9% !important;
+        top: 13.5% !important;
         left: 33.8% !important;
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--popup {
-        top: 85.4% !important;
+        top: 93.5% !important;
         left: 51% !important;
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--post {
-        top: 13.9% !important;
+        top: 13.5% !important;
         left: 68.1% !important;
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh {
-        top: 85.4% !important;
+        top: 93.5% !important;
         left: 85.6% !important;
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh .repop-lfw-marker__sub {

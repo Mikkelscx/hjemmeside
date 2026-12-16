@@ -21478,7 +21478,7 @@ window.addEventListener('load', function () {
 			if (params.has('preview')) return;
 			if (document.documentElement.classList.contains('transition-preview')) return;
 		} catch { return; }
-			const stampText = 'update onsdag 16 dec - klokken 11:54';
+			const stampText = 'update onsdag 16 dec - klokken 13:37';
 		let el = document.querySelector('.msk-build-stamp');
 		if (!el) {
 			el = document.createElement('p');
