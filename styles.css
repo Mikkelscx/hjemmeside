@@ -15570,6 +15570,17 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         margin: 0 !important;
         transform: none !important;
     }
+    /*
+     * Efter LFW (LFW asset 4): PNG er 3508×2480 med gennemsigtig kant omkring
+     * en hvid ramme (alpha 2254×1880, centreret). contain i den fælles 400×284
+     * maler derfor kun ~257×214 — mindre end SoMe/asset 2/3/5. Scale så rammen
+     * fylder samme højde; overflow klipper kun transparens, ikke den hvide ramme.
+     * Andre assets og kalender-cirkler uændret. Kun denne phone-LS-blok.
+     */
+    html body.repop-page .repop-lfw-segment .repop-mobile-stack__media img[src*="LFW asset 4"] {
+        transform: scale(1.306) !important;
+        transform-origin: center center !important;
+    }
 }
 
 /* Touch landscape/tablet: use a single full-screen paper page (removes left/right/down dead space) */

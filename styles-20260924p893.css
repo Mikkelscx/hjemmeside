@@ -15538,16 +15538,21 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
 
     /*
-     * Phone LS: alle LFW-billeder deler samme ramme — 62% kolonne × samme højde
-     * som asset 2/4/5 (media-loftet). p890 strakte Før LFW SoMe til næsten fuld
-     * viewport; asset 3 var lavere pga. ~84vh-cap. Kalender-cirkler røres ikke.
+     * Phone LS: alle LFW-billeder deler én ramme, lille nok til at hele
+     * bitmapet er synligt i 932×430 (under MENU, over safe-area).
+     * p891 var 62% × min(96vh, 100dvh−22px) ≈ 557×408 og klippede rammen.
+     * Kalender-cirkler røres ikke.
      */
     html body.repop-page .repop-lfw-segment .repop-mobile-stack__media {
-        flex: 0 0 62% !important;
-        max-width: 62% !important;
-        width: auto !important;
-        height: min(96vh, calc(var(--vh, 100dvh) - 22px)) !important;
-        max-height: min(96vh, calc(var(--vh, 100dvh) - 22px)) !important;
+        flex: 0 1 400px !important;
+        width: 400px !important;
+        max-width: min(400px, 100%) !important;
+        min-width: 0 !important;
+        height: min(284px, calc(100dvh - env(safe-area-inset-bottom, 0px) - 146px)) !important;
+        max-height: min(284px, calc(100dvh - env(safe-area-inset-bottom, 0px) - 146px)) !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        transform: none !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -15556,12 +15561,25 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
     html body.repop-page .repop-lfw-segment .repop-mobile-stack__media img {
         width: 100% !important;
-        max-width: none !important;
-        height: auto !important;
-        max-height: none !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        max-height: 100% !important;
         object-fit: contain !important;
         object-position: center center !important;
-        flex-shrink: 0 !important;
+        flex-shrink: 1 !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+    /*
+     * Efter LFW (LFW asset 4): PNG er 3508×2480 med gennemsigtig kant omkring
+     * en hvid ramme (alpha 2254×1880, centreret). contain i den fælles 400×284
+     * maler derfor kun ~257×214 — mindre end SoMe/asset 2/3/5. Scale så rammen
+     * fylder samme højde; overflow klipper kun transparens, ikke den hvide ramme.
+     * Andre assets og kalender-cirkler uændret. Kun denne phone-LS-blok.
+     */
+    html body.repop-page .repop-lfw-segment .repop-mobile-stack__media img[src*="LFW asset 4"] {
+        transform: scale(1.306) !important;
+        transform-origin: center center !important;
     }
 }
 
