@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p899';
+        window.mskAssetV = '20260924p900';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -324,6 +324,16 @@
                 top: 84.2% !important;
                 left: 85.7% !important;
             }
+            /* p900: orange infobokse bredere — lille sidekant (~8px), kun phone portrait */
+            html body.repop-page .repop-lfw-segment,
+            html body.repop-page .repop-brief-box,
+            html body.repop-page .repop-lfw-overview {
+                margin-left: calc(-1.2rem - 12px) !important;
+                margin-right: calc(-1.2rem - 12px) !important;
+                width: calc(100% + 2.4rem + 24px) !important;
+                max-width: none !important;
+                box-sizing: border-box !important;
+            }
         }
         /*
          * Mobil landskab: samme breakpoint som styles.css — sidst i <style> så !important slår igennem
@@ -428,7 +438,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p899" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p900" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -742,7 +752,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p899';
+        var v = window.mskAssetV || '20260924p900';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||

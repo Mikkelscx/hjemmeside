@@ -14858,6 +14858,16 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         top: 84.2% !important;
         left: 85.7% !important;
     }
+    /* p900: orange infobokse bredere — lille sidekant (~8px) mod viewport */
+    html body.repop-page .repop-lfw-segment,
+    html body.repop-page .repop-brief-box,
+    html body.repop-page .repop-lfw-overview {
+        margin-left: calc(-1.2rem - 12px) !important;
+        margin-right: calc(-1.2rem - 12px) !important;
+        width: calc(100% + 2.4rem + 24px) !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+    }
 }
 
 /* Projects phone landscape — tal (1024/520) matcher script.js: MSK_PROJECTS_LANDSCAPE_MAX_W/H + mskIsProjectsShortLandscapeViewport() */
