@@ -14858,6 +14858,24 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         top: 84.2% !important;
         left: 85.7% !important;
     }
+    /* p901: video + LFW-overskrift samme bredde som orange infobokse, kun phone portrait */
+    html body.repop-page .repop-lfw-segment,
+    html body.repop-page .repop-brief-box,
+    html body.repop-page .repop-lfw-overview,
+    html body.repop-page .repop-video-wrap,
+    html body.repop-page h2.repop-lfw-heading {
+        margin-left: calc(-1.2rem - 12px) !important;
+        margin-right: calc(-1.2rem - 12px) !important;
+        width: calc(100% + 2.4rem + 24px) !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+    }
+    html body.repop-page .repop-video-wrap > div {
+        width: 100% !important;
+        max-width: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
 }
 
 /* Projects phone landscape — tal (1024/520) matcher script.js: MSK_PROJECTS_LANDSCAPE_MAX_W/H + mskIsProjectsShortLandscapeViewport() */

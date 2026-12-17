@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p900';
+        window.mskAssetV = '20260924p901';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -324,15 +324,23 @@
                 top: 84.2% !important;
                 left: 85.7% !important;
             }
-            /* p900: orange infobokse bredere — lille sidekant (~8px), kun phone portrait */
+            /* p901: video + LFW-overskrift samme bredde som orange infobokse, kun phone portrait */
             html body.repop-page .repop-lfw-segment,
             html body.repop-page .repop-brief-box,
-            html body.repop-page .repop-lfw-overview {
+            html body.repop-page .repop-lfw-overview,
+            html body.repop-page .repop-video-wrap,
+            html body.repop-page h2.repop-lfw-heading {
                 margin-left: calc(-1.2rem - 12px) !important;
                 margin-right: calc(-1.2rem - 12px) !important;
                 width: calc(100% + 2.4rem + 24px) !important;
                 max-width: none !important;
                 box-sizing: border-box !important;
+            }
+            html body.repop-page .repop-video-wrap > div {
+                width: 100% !important;
+                max-width: none !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
             }
         }
         /*
@@ -438,7 +446,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p900" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p901" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -752,7 +760,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p900';
+        var v = window.mskAssetV || '20260924p901';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
