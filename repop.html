@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p898';
+        window.mskAssetV = '20260924p899';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -291,6 +291,10 @@
             html body.repop-page .repop-lfw-overview .repop-lfw-marker {
                 max-width: min(46vw, 11rem) !important;
             }
+            /* p899: lidt større cirkel-labels + datoer, kun phone portrait */
+            html body.repop-page .repop-lfw-overview .repop-lfw-marker p {
+                font-size: clamp(0.75rem, 2.8vw, 0.9rem) !important;
+            }
             html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--some,
             html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--post {
                 transform: translate(-50%, calc(-100% - 6px)) !important;
@@ -424,7 +428,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p898" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p899" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -738,7 +742,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p898';
+        var v = window.mskAssetV || '20260924p899';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
