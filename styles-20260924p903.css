@@ -14751,6 +14751,18 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     html body.repop-page .page-content {
         padding: var(--navBarTotal, calc(52px + env(safe-area-inset-top, 0px))) 1.15rem 1.45rem !important;
         margin: 6px auto 18px !important;
+        /*
+         * p903: .page-content er ét langt frostet panel (radius + kant) under alle kort.
+         * På phone portrait skal det ikke ligne en ekstra infoboks under indholdet.
+         * Kortene beholder deres egen orange. Desktop og phone-landskab røres ikke.
+         */
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
     html body.repop-page .repop-headline {
         margin-bottom: 0.35rem !important;
@@ -14858,23 +14870,35 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         top: 84.2% !important;
         left: 85.7% !important;
     }
-    /* p901: video + LFW-overskrift samme bredde som orange infobokse, kun phone portrait */
+    /*
+     * p902: én fælles yderbredde i phone portrait.
+     * p901 satte 412px, men body-gradienten er samme orange og fylder viewporten (430),
+     * så videoen så smallere ud. 100vw + 50%-50vw rammer viewport-kanten uafhængigt af padding.
+     */
     html body.repop-page .repop-lfw-segment,
     html body.repop-page .repop-brief-box,
     html body.repop-page .repop-lfw-overview,
     html body.repop-page .repop-video-wrap,
     html body.repop-page h2.repop-lfw-heading {
-        margin-left: calc(-1.2rem - 12px) !important;
-        margin-right: calc(-1.2rem - 12px) !important;
-        width: calc(100% + 2.4rem + 24px) !important;
-        max-width: none !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin-left: calc(50% - 50vw) !important;
+        margin-right: calc(50% - 50vw) !important;
         box-sizing: border-box !important;
     }
-    html body.repop-page .repop-video-wrap > div {
+    html body.repop-page .repop-video-wrap {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    html body.repop-page .repop-video-wrap > div,
+    html body.repop-page .repop-video-wrap video {
         width: 100% !important;
         max-width: none !important;
         margin-left: 0 !important;
         margin-right: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        box-sizing: border-box !important;
     }
 }
 

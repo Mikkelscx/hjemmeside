@@ -14751,6 +14751,18 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     html body.repop-page .page-content {
         padding: var(--navBarTotal, calc(52px + env(safe-area-inset-top, 0px))) 1.15rem 1.45rem !important;
         margin: 6px auto 18px !important;
+        /*
+         * p903: .page-content er ét langt frostet panel (radius + kant) under alle kort.
+         * På phone portrait skal det ikke ligne en ekstra infoboks under indholdet.
+         * Kortene beholder deres egen orange. Desktop og phone-landskab røres ikke.
+         */
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
     html body.repop-page .repop-headline {
         margin-bottom: 0.35rem !important;
