@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p907';
+        window.mskAssetV = '20260924p908';
         document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
     })();
     </script>
@@ -367,16 +367,14 @@
                 -webkit-backdrop-filter: none !important;
             }
             /*
-             * p907: midtkoral + tynd lys kant. p906 var for mørk og for tung.
+             * p908: gradient mod gul/orange, ikke hvid/creme. Ingen lys kant.
              * Kun phone portrait. Bredde, kalender-positioner og page-content røres ikke.
              */
             html body.repop-page .repop-brief-box,
             html body.repop-page .repop-lfw-segment,
             html body.repop-page .repop-lfw-overview {
-                background: linear-gradient(156deg, #951510 0%, #b62819 65%, #ffcaa3 100%) !important;
-                box-shadow:
-                    inset 0 0 0 2px rgba(255, 248, 238, 0.78),
-                    0 16px 34px rgba(90, 10, 0, 0.45) !important;
+                background: linear-gradient(156deg, #9c2614 0%, #e06a16 44%, #d4840e 100%) !important;
+                box-shadow: 0 10px 24px rgba(80, 18, 0, 0.28) !important;
             }
         }
         /*
@@ -482,7 +480,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p907" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p908" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -796,7 +794,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p907';
+        var v = window.mskAssetV || '20260924p908';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
