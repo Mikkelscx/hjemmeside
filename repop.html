@@ -9,8 +9,40 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        window.mskAssetV = '20260924p911';
-        document.write('<link rel="stylesheet" href="styles-' + window.mskAssetV + '.css">');
+        var v = '20260924p912';
+        window.mskAssetV = v;
+        function cssHref(ver) {
+            return 'styles-' + ver + '.css?v=' + ver;
+        }
+        document.write('<link id="msk-main-css" rel="stylesheet" href="' + cssHref(v) + '">');
+        window.__mskAssetVReady = Promise.resolve(v);
+        try {
+            window.__mskAssetVReady = fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (txt) {
+                    var live = String(txt || '').trim();
+                    if (!/^20260924p\d+$/.test(live)) return window.mskAssetV;
+                    if (live !== window.mskAssetV) {
+                        window.mskAssetV = live;
+                        var link = document.getElementById('msk-main-css');
+                        if (link) link.setAttribute('href', cssHref(live));
+                    }
+                    return window.mskAssetV;
+                })
+                .catch(function () { return window.mskAssetV; });
+        } catch (eV) {}
+        window.addEventListener('pageshow', function (ev) {
+            if (!ev.persisted) return;
+            fetch('msk-v.txt?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (txt) {
+                    var live = String(txt || '').trim();
+                    if (/^20260924p\d+$/.test(live) && live !== window.mskAssetV) {
+                        location.reload();
+                    }
+                })
+                .catch(function () {});
+        });
     })();
     </script>
     <noscript><link rel="stylesheet" href="styles.css"></noscript>
@@ -489,7 +521,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p911" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p912" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -803,7 +835,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p911';
+        var v = window.mskAssetV || '20260924p912';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
@@ -818,10 +850,14 @@
         function inject() {
           if (started) return;
           started = true;
-          var s = document.createElement('script');
-          s.src = 'script-' + v + '.js?v=' + v;
-          s.setAttribute('data-msk-main', '1');
-          document.body.appendChild(s);
+          var ready = window.__mskAssetVReady || Promise.resolve(window.mskAssetV || v);
+          Promise.resolve(ready).then(function () {
+            var ver = window.mskAssetV || v;
+            var s = document.createElement('script');
+            s.src = 'script-' + ver + '.js?v=' + ver;
+            s.setAttribute('data-msk-main', '1');
+            document.body.appendChild(s);
+          });
         }
         try {
           requestAnimationFrame(function () {
