@@ -14901,15 +14901,15 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         box-sizing: border-box !important;
     }
     /*
-     * p910: phone portrait — samme gradient #ff4a3c → #ff9a42.
-     * Tynd 1px koral-kant (#d44532), ikke den gamle 5px cremekant.
-     * Bredde og kalender røres ikke.
+     * p911: phone portrait — samme gradient #ff4a3c → #ff9a42.
+     * Tynd 1px koral-kant (#c3382a) — lidt mørkere/skarpere end #d44532.
+     * Ikke den gamle 5px cremekant. Bredde og kalender røres ikke.
      */
     html body.repop-page .repop-brief-box,
     html body.repop-page .repop-lfw-segment,
     html body.repop-page .repop-lfw-overview {
         background: linear-gradient(135deg, #ff4a3c 0%, #ff9a42 100%) !important;
-        border: 1px solid #d44532 !important;
+        border: 1px solid #c3382a !important;
         box-shadow: 0 4px 14px rgba(90, 24, 0, 0.14) !important;
         color: #fff !important;
     }
@@ -14921,13 +14921,13 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
 }
 
-/* p910: zoom kan gøre phone-portræt >640px — samme infoboks, ikke landskab/desktop */
+/* p911: zoom kan gøre phone-portræt >640px — samme infoboks, ikke landskab/desktop */
 @media (min-width: 641px) {
     html.phone-portrait-zoom-stable body.repop-page .repop-brief-box,
     html.phone-portrait-zoom-stable body.repop-page .repop-lfw-segment,
     html.phone-portrait-zoom-stable body.repop-page .repop-lfw-overview {
         background: linear-gradient(135deg, #ff4a3c 0%, #ff9a42 100%) !important;
-        border: 1px solid #d44532 !important;
+        border: 1px solid #c3382a !important;
         box-shadow: 0 4px 14px rgba(90, 24, 0, 0.14) !important;
         color: #fff !important;
     }
