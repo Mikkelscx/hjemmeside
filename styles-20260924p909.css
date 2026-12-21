@@ -14901,28 +14901,41 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         box-sizing: border-box !important;
     }
     /*
-     * p907: phone portrait — midt imellem p905 (#c61a14) og p906 (#64100c).
-     * Midtkoral, mørkere end side-orange, med tynd lys kant (~2px). Bredde og kalender røres ikke.
+     * p909: phone portrait — tæt på sidens orange baggrund (#ff4444 → #ff8844).
+     * Blød gradient #ff4a3c → #ff9a42. Ingen mørk mursten, ingen hvid/creme kant.
+     * Bredde og kalender røres ikke.
      */
     html body.repop-page .repop-brief-box,
     html body.repop-page .repop-lfw-segment,
     html body.repop-page .repop-lfw-overview {
-        background: linear-gradient(156deg, #951510 0%, #b62819 65%, #ffcaa3 100%) !important;
-        box-shadow:
-            inset 0 0 0 2px rgba(255, 248, 238, 0.78),
-            0 16px 34px rgba(90, 10, 0, 0.45) !important;
+        background: linear-gradient(135deg, #ff4a3c 0%, #ff9a42 100%) !important;
+        border: none !important;
+        box-shadow: 0 4px 14px rgba(90, 24, 0, 0.14) !important;
+        color: #fff !important;
+    }
+    html body.repop-page .repop-brief-box :is(h1, h2, h3, h4, p),
+    html body.repop-page .repop-lfw-segment :is(h1, h2, h3, h4, p),
+    html body.repop-page .repop-lfw-overview :is(h1, h2, h3, h4, p) {
+        color: #fff !important;
+        text-shadow: 0 1px 2px rgba(90, 20, 0, 0.42) !important;
     }
 }
 
-/* p907: zoom kan gøre phone-portræt >640px — samme infoboks, ikke landskab/desktop */
+/* p909: zoom kan gøre phone-portræt >640px — samme infoboks, ikke landskab/desktop */
 @media (min-width: 641px) {
     html.phone-portrait-zoom-stable body.repop-page .repop-brief-box,
     html.phone-portrait-zoom-stable body.repop-page .repop-lfw-segment,
     html.phone-portrait-zoom-stable body.repop-page .repop-lfw-overview {
-        background: linear-gradient(156deg, #951510 0%, #b62819 65%, #ffcaa3 100%) !important;
-        box-shadow:
-            inset 0 0 0 2px rgba(255, 248, 238, 0.78),
-            0 16px 34px rgba(90, 10, 0, 0.45) !important;
+        background: linear-gradient(135deg, #ff4a3c 0%, #ff9a42 100%) !important;
+        border: none !important;
+        box-shadow: 0 4px 14px rgba(90, 24, 0, 0.14) !important;
+        color: #fff !important;
+    }
+    html.phone-portrait-zoom-stable body.repop-page .repop-brief-box :is(h1, h2, h3, h4, p),
+    html.phone-portrait-zoom-stable body.repop-page .repop-lfw-segment :is(h1, h2, h3, h4, p),
+    html.phone-portrait-zoom-stable body.repop-page .repop-lfw-overview :is(h1, h2, h3, h4, p) {
+        color: #fff !important;
+        text-shadow: 0 1px 2px rgba(90, 20, 0, 0.42) !important;
     }
 }
 
