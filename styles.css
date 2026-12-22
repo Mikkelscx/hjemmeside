@@ -18901,8 +18901,8 @@ body.repop-page .repop-lfw-hotspot {
 }
 
 /*
- * p921: phone landscape — tekst og OUTDOOR/SoMe-infobokse fylder den lyse page-content.
- * Ikke ud i den blå baggrund. Ikke desktop/tablet.
+ * p922: phone landscape — tekst og OUTDOOR/SoMe-infobokse fylder den lyse page-content
+ * helt ud til kanten. Ikke ud i den blå baggrund. Ikke desktop/tablet/portræt.
  */
 @media (max-width: 1024px) and (max-height: 520px) and (orientation: landscape),
        (max-width: 1024px) and (max-height: 520px) and (min-aspect-ratio: 1/1) {
@@ -18917,11 +18917,16 @@ body.repop-page .repop-lfw-hotspot {
         max-width: 100% !important;
         box-sizing: border-box !important;
     }
+    html body.naturlig-page .page-content > p {
+        text-align: left !important;
+    }
     html body.naturlig-page .naturli-inline-infobox {
         width: 100% !important;
         max-width: 100% !important;
         margin-left: 0 !important;
         margin-right: 0 !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
         box-sizing: border-box !important;
     }
 }
