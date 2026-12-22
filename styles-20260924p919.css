@@ -14939,6 +14939,33 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     }
 }
 
+/*
+ * p918: samme infoboks som phone portrait — gradient #ff4a3c → #ff9a42, 4px kant #ff6a45.
+ * Phone landscape + tablet portræt/landskab. Ikke desktop (hover + fine pointer).
+ * Bredde, kalender, 50/50 og page-content røres ikke.
+ */
+@media (max-width: 1024px) and (max-height: 520px) and (orientation: landscape),
+       (max-width: 1024px) and (max-height: 520px) and (min-aspect-ratio: 1/1),
+       (min-width: 641px) and (max-width: 1366px) and (orientation: portrait) and (hover: none) and (pointer: coarse),
+       (min-width: 641px) and (max-width: 1366px) and (max-aspect-ratio: 1/1) and (hover: none) and (pointer: coarse),
+       (min-width: 1024px) and (max-width: 1600px) and (orientation: landscape) and (hover: none) and (pointer: coarse),
+       (min-width: 1024px) and (max-width: 1600px) and (min-aspect-ratio: 11/10) and (hover: none) and (pointer: coarse) {
+    html body.repop-page .repop-brief-box,
+    html body.repop-page .repop-lfw-segment,
+    html body.repop-page .repop-lfw-overview {
+        background: linear-gradient(135deg, #ff4a3c 0%, #ff9a42 100%) !important;
+        border: 4px solid #ff6a45 !important;
+        box-shadow: 0 4px 14px rgba(90, 24, 0, 0.14) !important;
+        color: #fff !important;
+    }
+    html body.repop-page .repop-brief-box :is(h1, h2, h3, h4, p),
+    html body.repop-page .repop-lfw-segment :is(h1, h2, h3, h4, p),
+    html body.repop-page .repop-lfw-overview :is(h1, h2, h3, h4, p) {
+        color: #fff !important;
+        text-shadow: 0 1px 2px rgba(90, 20, 0, 0.42) !important;
+    }
+}
+
 /* Projects phone landscape — tal (1024/520) matcher script.js: MSK_PROJECTS_LANDSCAPE_MAX_W/H + mskIsProjectsShortLandscapeViewport() */
 /* Projects: phone landscape should feel closer to desktop (avoid tiny mindmap)
    + min-aspect-ratio: Safari/DevTools kan afvige på orientation — bred/kort viewport fanges stadig */
