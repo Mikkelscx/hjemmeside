@@ -14950,10 +14950,13 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         max-width: min(30vw, 7.7rem) !important;
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--pre {
-        left: 23% !important;
+        left: 18.5% !important;
+    }
+    html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--popup {
+        left: 49.95% !important;
     }
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh {
-        left: 78% !important;
+        left: 81.95% !important;
     }
     /*
      * p930: phone portrait — større cirkler, tættere på hinanden mellem rækkerne.
@@ -22180,4 +22183,27 @@ html.msk-projects-phone-aspect-ls body.projects-page.nav-open .nav-menu {
     visibility: visible !important;
     pointer-events: auto !important;
     transform: translateY(0) !important;
+}
+
+/* Durex telefon portræt: Guess Who-logoets synlige bredde matcher kampagnevideoen.
+   PNG'en har gennemsigtig kant (indhold 1403×701 i 2453×1643), så billedet skaleres op. */
+@media (max-width: 640px) and (orientation: portrait) {
+    html body.durex-page img.durex-guess-who-logo {
+        width: calc(100% * 2453 / 1403) !important;
+        max-width: none !important;
+        height: auto !important;
+        margin-left: calc(100% * (1403 - 2453) / 1403 / 2) !important;
+        margin-right: calc(100% * (1403 - 2453) / 1403 / 2) !important;
+        margin-top: calc(-100% * 471 / 1403) !important;
+        margin-bottom: calc(-100% * 471 / 1403) !important;
+    }
+}
+html.phone-portrait-zoom-stable body.durex-page img.durex-guess-who-logo {
+    width: calc(100% * 2453 / 1403) !important;
+    max-width: none !important;
+    height: auto !important;
+    margin-left: calc(100% * (1403 - 2453) / 1403 / 2) !important;
+    margin-right: calc(100% * (1403 - 2453) / 1403 / 2) !important;
+    margin-top: calc(-100% * 471 / 1403) !important;
+    margin-bottom: calc(-100% * 471 / 1403) !important;
 }
