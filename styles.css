@@ -14955,6 +14955,62 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
     html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh {
         left: 80.6% !important;
     }
+    /*
+     * p930: phone portrait — større cirkler, tættere på hinanden mellem rækkerne.
+     * Hver cirkel skaleres om sit eget centrum, så kanterne bliver inde.
+     */
+    html body.repop-page .repop-lfw-overview__track::before,
+    html body.repop-page .repop-lfw-overview__track .repop-lfw-overview__img {
+        opacity: 0 !important;
+    }
+    html body.repop-page .repop-lfw-circle {
+        display: block !important;
+        position: absolute !important;
+        width: 22.2% !important;
+        aspect-ratio: 1 / 1 !important;
+        height: auto !important;
+        transform: translate(-50%, -50%) !important;
+        border-radius: 50% !important;
+        overflow: hidden !important;
+        z-index: 2 !important;
+        pointer-events: none !important;
+    }
+    html body.repop-page .repop-lfw-circle img {
+        position: absolute !important;
+        width: 522.024% !important;
+        max-width: none !important;
+        height: auto !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+    }
+    html body.repop-page .repop-lfw-circle--some,
+    html body.repop-page .repop-lfw-circle--post {
+        top: 32.9% !important;
+    }
+    html body.repop-page .repop-lfw-circle--some { left: 33.84% !important; }
+    html body.repop-page .repop-lfw-circle--post { left: 68.27% !important; }
+    html body.repop-page .repop-lfw-circle--pre,
+    html body.repop-page .repop-lfw-circle--popup,
+    html body.repop-page .repop-lfw-circle--ooh {
+        top: 66.7% !important;
+    }
+    html body.repop-page .repop-lfw-circle--pre { left: 15.9% !important; }
+    html body.repop-page .repop-lfw-circle--popup { left: 49.95% !important; }
+    html body.repop-page .repop-lfw-circle--ooh { left: 84.55% !important; }
+    html body.repop-page .repop-lfw-circle--some img { left: -126.637% !important; top: -103.869% !important; }
+    html body.repop-page .repop-lfw-circle--post img { left: -306.399% !important; top: -103.869% !important; }
+    html body.repop-page .repop-lfw-circle--pre img { left: -39.137% !important; top: -163.839% !important; }
+    html body.repop-page .repop-lfw-circle--popup img { left: -216.964% !important; top: -163.839% !important; }
+    html body.repop-page .repop-lfw-circle--ooh img { left: -397.619% !important; top: -163.839% !important; }
+    html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--some,
+    html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--post {
+        top: 17.2% !important;
+    }
+    html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--pre,
+    html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--popup,
+    html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh {
+        top: 82.4% !important;
+    }
 }
 
 /* p911: zoom kan gøre phone-portræt >640px — samme infoboks, ikke landskab/desktop */
@@ -17647,6 +17703,9 @@ body.unge-mod-uv-page .unge-mod-uv-content .uv-brief-card {
 }
 
 body.repop-page .repop-lfw-hotspot {
+    display: none;
+}
+body.repop-page .repop-lfw-circle {
     display: none;
 }
 
