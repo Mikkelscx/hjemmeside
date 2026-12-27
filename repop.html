@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        var v = '20260924p930';
+        var v = '20260924p931';
         window.mskAssetV = v;
         function cssHref(ver) {
             return 'styles-' + ver + '.css?v=' + ver;
@@ -23,6 +23,16 @@
                     var live = String(txt || '').trim();
                     if (!/^20260924p\d+$/.test(live)) return window.mskAssetV;
                     if (live !== window.mskAssetV) {
+                        try {
+                            var guard = 'mskRepopHtmlV';
+                            if (sessionStorage.getItem(guard) !== live) {
+                                sessionStorage.setItem(guard, live);
+                                var u = new URL(location.href);
+                                u.searchParams.set('v', live);
+                                location.replace(u.pathname + u.search + u.hash);
+                                return window.mskAssetV;
+                            }
+                        } catch (eReload) {}
                         window.mskAssetV = live;
                         var link = document.getElementById('msk-main-css');
                         if (link) link.setAttribute('href', cssHref(live));
@@ -451,8 +461,8 @@
                 left: 80.6% !important;
             }
             /* p930: phone portrait — større cirkler, tættere mellem rækkerne. */
-            html body.repop-page .repop-lfw-overview__track::before,
-            html body.repop-page .repop-lfw-overview__track .repop-lfw-overview__img {
+            html body.repop-page .repop-lfw-overview__track:has(.repop-lfw-circle)::before,
+            html body.repop-page .repop-lfw-overview__track:has(.repop-lfw-circle) .repop-lfw-overview__img {
                 opacity: 0 !important;
             }
             html body.repop-page .repop-lfw-circle {
@@ -632,7 +642,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p930" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p931" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -951,7 +961,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p930';
+        var v = window.mskAssetV || '20260924p931';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
