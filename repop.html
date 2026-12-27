@@ -9,7 +9,7 @@
     <title>Repop by Depop - Mikkel's Portfolio</title>
     <script>
     (function () {
-        var v = '20260924p926';
+        var v = '20260924p927';
         window.mskAssetV = v;
         function cssHref(ver) {
             return 'styles-' + ver + '.css?v=' + ver;
@@ -428,14 +428,20 @@
                 margin-left: -6% !important;
                 margin-right: -6% !important;
             }
-            /* p926: phone portrait — større skrift ved cirklerne. Ikke desktop/tablet/landskab. */
+            /* p927: phone portrait — lidt større skrift ved cirklerne. Kantlabels holdes inde. */
             html body.repop-page .repop-lfw-overview .repop-lfw-marker {
                 max-width: min(52vw, 12.5rem) !important;
             }
             html body.repop-page .repop-lfw-overview .repop-lfw-marker p,
             html body.repop-page .repop-lfw-overview .repop-lfw-marker .repop-lfw-marker__sub {
-                font-size: clamp(0.92rem, 3.55vw, 1.08rem) !important;
-                line-height: 1.15 !important;
+                font-size: clamp(0.98rem, 3.75vw, 1.12rem) !important;
+                line-height: 1.12 !important;
+            }
+            html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--pre {
+                left: 18.4% !important;
+            }
+            html body.repop-page .repop-lfw-overview__track > .repop-lfw-marker--ooh {
+                left: 84.2% !important;
             }
         }
         /*
@@ -566,7 +572,7 @@
             </ul>
         </div>
     </nav>
-    <script src="msk-nav-boot.js?v=20260924p926" data-msk-nav-boot="1"></script>
+    <script src="msk-nav-boot.js?v=20260924p927" data-msk-nav-boot="1"></script>
 
     <!-- Page Content -->
     <div class="page-content">
@@ -880,7 +886,7 @@
     </script>
     <script>
     (function () {
-        var v = window.mskAssetV || '20260924p926';
+        var v = window.mskAssetV || '20260924p927';
         var isPreview = false;
         try {
           isPreview = new URLSearchParams(location.search || '').has('preview') ||
