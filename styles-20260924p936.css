@@ -22207,3 +22207,34 @@ html.phone-portrait-zoom-stable body.durex-page img.durex-guess-who-logo {
     margin-top: calc(-100% * 471 / 1403) !important;
     margin-bottom: calc(-100% * 471 / 1403) !important;
 }
+
+/* Durex telefon portræt: karakterbrættet fylder kortet, så 16K-udgaven kan ses.
+   Kilde 16384×10966; kortene ligger i x 3888–13744. */
+@media (max-width: 640px) and (orientation: portrait) {
+    html body.durex-page .durex-character-crop {
+        overflow: hidden;
+        width: 100%;
+        border-radius: 10px;
+    }
+    html body.durex-page .durex-character-crop .durex-twin-cards__character-img {
+        width: calc(100% * 16384 / 9856) !important;
+        max-width: none !important;
+        height: auto !important;
+        margin-left: calc(-100% * 3888 / 9856) !important;
+        margin-right: 0 !important;
+        border-radius: 0 !important;
+    }
+}
+html.phone-portrait-zoom-stable body.durex-page .durex-character-crop {
+    overflow: hidden;
+    width: 100%;
+    border-radius: 10px;
+}
+html.phone-portrait-zoom-stable body.durex-page .durex-character-crop .durex-twin-cards__character-img {
+    width: calc(100% * 16384 / 9856) !important;
+    max-width: none !important;
+    height: auto !important;
+    margin-left: calc(-100% * 3888 / 9856) !important;
+    margin-right: 0 !important;
+    border-radius: 0 !important;
+}
