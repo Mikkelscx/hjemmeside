@@ -14933,6 +14933,15 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         margin-left: -6% !important;
         margin-right: -6% !important;
     }
+    /* p926: phone portrait — større skrift ved cirklerne. Ikke desktop/tablet/landskab. */
+    html body.repop-page .repop-lfw-overview .repop-lfw-marker {
+        max-width: min(52vw, 12.5rem) !important;
+    }
+    html body.repop-page .repop-lfw-overview .repop-lfw-marker p,
+    html body.repop-page .repop-lfw-overview .repop-lfw-marker .repop-lfw-marker__sub {
+        font-size: clamp(0.92rem, 3.55vw, 1.08rem) !important;
+        line-height: 1.15 !important;
+    }
 }
 
 /* p911: zoom kan gøre phone-portræt >640px — samme infoboks, ikke landskab/desktop */

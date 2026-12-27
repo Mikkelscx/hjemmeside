@@ -14919,6 +14919,29 @@ body.projects-page.sketchbook-theme .brainstorm-container .brain {
         color: #fff !important;
         text-shadow: 0 1px 2px rgba(90, 20, 0, 0.42) !important;
     }
+    /*
+     * p925: phone portrait — cirkel-kalenderen fylder mere i den orange boks.
+     * Cirkler og labels bliver inde i kanten. Ikke desktop/tablet/landskab.
+     */
+    html body.repop-page .repop-lfw-overview {
+        padding-left: 0.15rem !important;
+        padding-right: 0.15rem !important;
+    }
+    html body.repop-page .repop-lfw-overview__track {
+        width: 112% !important;
+        max-width: none !important;
+        margin-left: -6% !important;
+        margin-right: -6% !important;
+    }
+    /* p926: phone portrait — større skrift ved cirklerne. Ikke desktop/tablet/landskab. */
+    html body.repop-page .repop-lfw-overview .repop-lfw-marker {
+        max-width: min(52vw, 12.5rem) !important;
+    }
+    html body.repop-page .repop-lfw-overview .repop-lfw-marker p,
+    html body.repop-page .repop-lfw-overview .repop-lfw-marker .repop-lfw-marker__sub {
+        font-size: clamp(0.92rem, 3.55vw, 1.08rem) !important;
+        line-height: 1.15 !important;
+    }
 }
 
 /* p911: zoom kan gøre phone-portræt >640px — samme infoboks, ikke landskab/desktop */
